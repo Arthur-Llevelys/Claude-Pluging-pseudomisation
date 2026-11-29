@@ -15,6 +15,7 @@ const { creer: creerFauxServeur } = require("./faux-serveur");
 const RACINE_PROJET = path.join(__dirname, "..");
 const SCRIPT = path.join(RACINE_PROJET, "server", "index.js");
 const INSTALLATEUR = path.join(RACINE_PROJET, "vibe", "installer-pour-vibe.ps1");
+const MANIFESTE_VERSION = JSON.parse(fs.readFileSync(path.join(RACINE_PROJET, "manifest.json"), "utf8")).version;
 const PYTHON = path.join(RACINE_PROJET, ".venv-serveur", "Scripts", "python.exe");
 
 function envPropre(sup) {
@@ -129,7 +130,7 @@ test("installateur Vibe : configuration, agent dédié, clé chiffrée, démarra
   };
   assert.equal((await appel({ jsonrpc: "2.0", id: 1, method: "ping" }, "Bearer mauvais")).statut, 401);
   const init = await appel({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "vibe", version: "0" } } });
-  assert.equal(init.corps.result.serverInfo.version, "1.9.1");
+  assert.equal(init.corps.result.serverInfo.version, MANIFESTE_VERSION);
   assert.equal((await appel({ jsonrpc: "2.0", method: "notifications/initialized" })).statut, 202);
   const etat = (await appel({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "etat_anonymiseur", arguments: {} } })).corps.result.content[0].text;
   assert.match(etat, /Clé d'API : acceptée/, "clé déchiffrée par DPAPI");

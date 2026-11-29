@@ -1066,6 +1066,50 @@ test("raccourcis : Coller pseudonymisé puis Remettre les vrais noms, avec les m
   aucuneFuite(client, j);
 });
 
+test("1.10.0 : Ctrl+V automatique dans Claude (texte pseudonymisé, fichier bloqué) et fenêtre « lecture en clair »", async t => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "anon-auto-"));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const declencheur = path.join(tmp, "declencheur.txt"), journalEcouteur = path.join(tmp, "ecouteur.log");
+  const { client, j, faux } = await contexte(t, { env: {
+    ANON_RACCOURCIS: "true", ANON_ECOUTEUR_COMMANDE: JSON.stringify([process.execPath, path.join(__dirname, "faux-ecouteur.js")]),
+    ANON_FAUX_DECLENCHEUR: declencheur, ANON_FAUX_JOURNAL: journalEcouteur, ANON_ENVOIS: path.join(tmp, "envois"), ANON_SENDTO: "0",
+  } });
+  await client.outil("choisir_dossier", { chemin: j.affaire });
+  const lecture = await client.outil("lire_fichier_anonymise", { fichier: "Note Dupont.txt" });
+  const ref = /« (D-[0-9a-f]{8}) »/.exec(lecture.texte)[1];
+  const M = v => faux.dossiers.get(ref).entites.get(v).marqueur;
+  const commandes = () => lire(journalEcouteur).split("\n").filter(Boolean);
+
+  // Ctrl+V dans Claude avec du texte : pseudonymisé puis collé, notification seulement s'il y a des données masquées
+  fs.writeFileSync(j.pressePapiers, "Jean Dupont attaque ZORVAL.", "utf8");
+  fs.writeFileSync(declencheur, "AUTO", "utf8");
+  assert.ok(await attendre(() => commandes().includes("COLLER")), "collé");
+  assert.equal(lire(j.pressePapiers), `${M("Jean Dupont")} attaque ${M("ZORVAL")}.`);
+  assert.ok(await attendre(() => notifs(journalEcouteur).length === 1));
+  // texte sans donnée : collage discret, sans notification
+  fs.writeFileSync(j.pressePapiers, "Merci pour votre aide.", "utf8");
+  fs.writeFileSync(declencheur, "AUTO", "utf8");
+  assert.ok(await attendre(() => commandes().filter(c => c === "COLLER").length === 2));
+  await new Promise(r => setTimeout(r, 300));
+  assert.equal(notifs(journalEcouteur).length, 1, "pas de notification inutile");
+  // fichier copié : bloqué, rien n'est collé
+  fs.writeFileSync(declencheur, "AUTO_FICHIER", "utf8");
+  assert.ok(await attendre(() => notifs(journalEcouteur).length === 2));
+  assert.equal(notifs(journalEcouteur)[1].titre, "Collage bloqué par l'Anonymiseur");
+  assert.match(notifs(journalEcouteur)[1].texte, /Envoyer vers/);
+  assert.equal(commandes().filter(c => c === "COLLER").length, 2, "fichier non collé");
+
+  // Ctrl+Alt+Maj+R : fenêtre de lecture locale avec les vrais noms (et presse-papiers)
+  fs.writeFileSync(j.pressePapiers, `Cher **${M("Jean Dupont")}**, voici la réponse.`, "utf8");
+  fs.writeFileSync(declencheur, "REID", "utf8");
+  assert.ok(await attendre(() => commandes().some(c => c.startsWith("LIRE\t"))), "fenêtre de lecture demandée");
+  const [, titre, texte] = commandes().find(c => c.startsWith("LIRE\t")).split("\t").map(x => Buffer.from(x, "base64").toString("utf8"));
+  assert.match(titre, /lecture en clair/);
+  assert.equal(texte, "Cher Jean Dupont, voici la réponse.");
+  assert.ok(/collage_automatique/.test(lire(j.journal)) && /collage_bloque/.test(lire(j.journal)) && !/Dupont|ZORVAL/.test(lire(j.journal)));
+  aucuneFuite(client, j);
+});
+
 test("« Envoyer vers » : copie pseudonymisée créée à côté du fichier, nom lui-même pseudonymisé ; demandes anciennes ignorées", async t => {
   const envois = fs.mkdtempSync(path.join(os.tmpdir(), "anon-envois-"));
   t.after(() => fs.rmSync(envois, { recursive: true, force: true }));

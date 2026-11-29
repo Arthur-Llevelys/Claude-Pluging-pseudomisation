@@ -104,7 +104,7 @@ function chargerReglagesFichier(fichier) {
 }
 chargerReglagesFichier(process.env.ANON_REGLAGES || "");
 
-const VERSION = "1.9.1";
+const VERSION = "1.10.0";
 const MODE_HTTP = process.argv.includes("--http");
 const SERVEUR = (process.env.ANON_SERVEUR || "http://127.0.0.1:8765").replace(/\/+$/, "");
 const CLE = process.env.ANON_CLE || "";
@@ -2905,6 +2905,11 @@ async function traiter(msg, sortie = envoyer) {
 //  - un sous-dossier d'une affaire créée par l'extension est rattaché à la racine de l'affaire.
 // ---------------------------------------------------------------------------
 const RACCOURCIS = /^(1|true|oui|yes)$/i.test(valeurConfig(process.env.ANON_RACCOURCIS || ""));
+// 1.10.0 : Ctrl+V automatique dans Claude et Vibe, fenêtre « lecture en clair » (activés sauf réglage contraire)
+const actifParDefaut = v => !/^(0|false|non|no)$/i.test(valeurConfig(v || ""));
+const COLLAGE_AUTO = actifParDefaut(process.env.ANON_COLLAGE_AUTO);
+const FENETRE_LECTURE = actifParDefaut(process.env.ANON_FENETRE_LECTURE);
+const APPLIS_AUTO = valeurConfig(process.env.ANON_APPLIS_AUTO || "") || "claude;vibe";
 const DOSSIER_ENVOIS = process.env.ANON_ENVOIS || path.join(path.dirname(FICHIER_ETAT), "envois");
 const NOM_RACCOURCI_ENVOI = "Anonymiseur - copie pseudonymisée.lnk";
 const NOM_RACCOURCI_DOSSIER = "Anonymiseur - travailler dans ce dossier.lnk";
@@ -2915,15 +2920,71 @@ using System.Drawing;
 using System.Threading;
 using System.Windows.Forms;
 using System.Runtime.InteropServices;
+using System.Diagnostics;
 public class AnonEcouteur : NativeWindow {
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h, int id, uint mod, uint vk);
   [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h, int id);
   [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vk);
   static NotifyIcon icone;
   static Control ui;
+  static IntPtr fenetre;
+  static bool autoActif = false;
+  static string[] applisAuto = new string[0];
+  static Form lecture;
+  static TextBox zoneLecture;
   protected override void WndProc(ref Message m) {
-    if (m.Msg == 0x0312) Console.Out.WriteLine(m.WParam.ToInt32() == 1 ? "HOTKEY:COLLER" : "HOTKEY:REID");
+    if (m.Msg == 0x0312) {
+      int id = m.WParam.ToInt32();
+      if (id == 1) Console.Out.WriteLine("HOTKEY:COLLER");
+      else if (id == 2) Console.Out.WriteLine("HOTKEY:REID");
+      else if (id == 3) {
+        // Ctrl+V dans Claude ou Vibe : texte → pseudonymisé ; fichier ou image → bloqué ; rien → collage ordinaire
+        if (Clipboard.ContainsText()) Console.Out.WriteLine("HOTKEY:AUTO");
+        else if (Clipboard.ContainsFileDropList()) Console.Out.WriteLine("HOTKEY:AUTO_FICHIER");
+        else if (Clipboard.ContainsImage()) Console.Out.WriteLine("HOTKEY:AUTO_IMAGE");
+        else Coller();
+      }
+    }
     base.WndProc(ref m);
+  }
+  static string AppliPremierPlan() {
+    try {
+      uint pid; GetWindowThreadProcessId(GetForegroundWindow(), out pid);
+      return Process.GetProcessById((int)pid).ProcessName.ToLowerInvariant();
+    } catch { return ""; }
+  }
+  // Ctrl+V n'est capturé que lorsque Claude (ou Vibe) est au premier plan : ailleurs, le collage reste ordinaire
+  static void SurveillerPremierPlan() {
+    bool cible = Array.IndexOf(applisAuto, AppliPremierPlan()) >= 0;
+    if (cible && !autoActif) autoActif = RegisterHotKey(fenetre, 3, 0x0002 | 0x4000, 0x56);
+    else if (!cible && autoActif) { UnregisterHotKey(fenetre, 3); autoActif = false; }
+  }
+  static void AfficherLecture(string titre, string texte) {
+    if (lecture == null || lecture.IsDisposed) {
+      lecture = new Form();
+      lecture.Size = new Size(760, 560); lecture.StartPosition = FormStartPosition.CenterScreen; lecture.TopMost = true;
+      lecture.ShowIcon = false; lecture.MinimizeBox = false;
+      zoneLecture = new TextBox(); zoneLecture.Multiline = true; zoneLecture.ReadOnly = true; zoneLecture.ScrollBars = ScrollBars.Vertical;
+      zoneLecture.Dock = DockStyle.Fill; zoneLecture.Font = new Font("Segoe UI", 11); zoneLecture.BackColor = Color.White;
+      Panel bas = new Panel(); bas.Dock = DockStyle.Bottom; bas.Height = 44; bas.Width = lecture.ClientSize.Width;
+      Label note = new Label(); note.Text = "Lecture locale : ce texte n'est pas envoyé à l'IA."; note.ForeColor = Color.Gray;
+      note.AutoSize = true; note.Location = new Point(10, 14);
+      Button copier = new Button(); copier.Text = "Copier"; copier.Size = new Size(100, 28); copier.Anchor = AnchorStyles.Right | AnchorStyles.Top;
+      copier.Location = new Point(bas.Width - 220, 8);
+      copier.Click += delegate { try { Clipboard.SetText(zoneLecture.Text.Replace("\\r\\n", "\\n").Replace("\\n", "\\r\\n")); } catch { } };
+      Button fermer = new Button(); fermer.Text = "Fermer"; fermer.Size = new Size(100, 28); fermer.Anchor = AnchorStyles.Right | AnchorStyles.Top;
+      fermer.Location = new Point(bas.Width - 112, 8);
+      fermer.Click += delegate { lecture.Close(); };
+      bas.Controls.Add(note); bas.Controls.Add(copier); bas.Controls.Add(fermer);
+      lecture.Controls.Add(zoneLecture); lecture.Controls.Add(bas);
+      lecture.CancelButton = fermer;
+    }
+    lecture.Text = titre;
+    zoneLecture.Text = texte.Replace("\\r\\n", "\\n").Replace("\\n", "\\r\\n");
+    zoneLecture.SelectionStart = 0;
+    lecture.Show(); lecture.WindowState = FormWindowState.Normal; lecture.Activate();
   }
   static void Coller() {
     // Attendre que l'utilisateur ait relâché Ctrl, Alt, Maj et Windows, sinon Ctrl+V serait déformé
@@ -2934,11 +2995,15 @@ public class AnonEcouteur : NativeWindow {
       Thread.Sleep(50);
     }
     if (Environment.GetEnvironmentVariable("ANON_ECOUTEUR_SANS_COLLER") == "1") return; // essais : rien n'est collé
+    // Le collage simulé ne doit pas redéclencher notre propre capture de Ctrl+V
+    if (autoActif) { UnregisterHotKey(fenetre, 3); autoActif = false; }
     SendKeys.SendWait("^v");
   }
-  public static void Lancer(uint vkColler, uint vkReid) {
+  public static void Lancer(uint vkColler, uint vkReid, string applis) {
     AnonEcouteur f = new AnonEcouteur();
     f.CreateHandle(new CreateParams());
+    fenetre = f.Handle;
+    applisAuto = (applis ?? "").ToLowerInvariant().Split(new char[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries);
     ui = new Control();
     ui.CreateControl();
     uint mods = 0x0001 | 0x0002 | 0x0004 | 0x4000; // Alt + Ctrl + Maj, sans répétition
@@ -2949,7 +3014,11 @@ public class AnonEcouteur : NativeWindow {
     icone.Icon = SystemIcons.Shield;
     icone.Text = "Anonymiseur (cabinet) : raccourcis actifs";
     icone.Visible = true;
-    Console.Out.WriteLine("PRET:" + (a ? "COLLER" : "") + "," + (b ? "REID" : ""));
+    Console.Out.WriteLine("PRET:" + (a ? "COLLER" : "") + "," + (b ? "REID" : "") + (applisAuto.Length > 0 ? ",AUTO" : ""));
+    System.Windows.Forms.Timer veille = new System.Windows.Forms.Timer();
+    veille.Interval = 200;
+    veille.Tick += delegate { SurveillerPremierPlan(); };
+    if (applisAuto.Length > 0) veille.Start();
     Thread lecteur = new Thread(delegate () {
       string ligne;
       while ((ligne = Console.In.ReadLine()) != null) {
@@ -2961,6 +3030,12 @@ public class AnonEcouteur : NativeWindow {
           string texte = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(p[2]));
           ui.BeginInvoke((MethodInvoker)delegate { icone.ShowBalloonTip(6000, titre, texte, p.Length > 3 && p[3] == "1" ? ToolTipIcon.Warning : ToolTipIcon.Info); });
         }
+        else if (l.StartsWith("LIRE	")) {
+          string[] p = l.Split('	');
+          string titre = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(p[1]));
+          string texte = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(p[2]));
+          ui.BeginInvoke((MethodInvoker)delegate { AfficherLecture(titre, texte); });
+        }
       }
       ui.BeginInvoke((MethodInvoker)delegate { Application.Exit(); });
     });
@@ -2970,6 +3045,7 @@ public class AnonEcouteur : NativeWindow {
     icone.Visible = false;
     UnregisterHotKey(f.Handle, 1);
     UnregisterHotKey(f.Handle, 2);
+    if (autoActif) UnregisterHotKey(f.Handle, 3);
   }
 }`;
 
@@ -2979,7 +3055,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 Add-Type -TypeDefinition $env:ANON_ECOUTEUR_CODE -ReferencedAssemblies System.Windows.Forms, System.Drawing
-[AnonEcouteur]::Lancer([uint32]$env:ANON_VK_COLLER, [uint32]$env:ANON_VK_REID)
+[AnonEcouteur]::Lancer([uint32]$env:ANON_VK_COLLER, [uint32]$env:ANON_VK_REID, [string]$env:ANON_APPLIS_AUTO)
 `;
 
 let ecouteur = null;
@@ -2999,9 +3075,10 @@ function refRaccourci() {
   return { c, dossier: c ? c.ref : nomDossier() };
 }
 
-async function raccourciColler() {
+async function raccourciColler(auto = false) {
   const lu = await lirePressePapiers();
   const texte = String(lu.texte || "");
+  if (auto && !lu.erreur && !texte.trim()) { versEcouteur("COLLER"); return; } // rien à pseudonymiser : collage ordinaire
   if (lu.erreur || !texte.trim()) return notifier("Anonymiseur", "Le presse-papiers ne contient pas de texte à coller.", true);
   const { c, dossier } = refRaccourci();
   const r = await anonymiserTexte(texte, dossier);
@@ -3009,9 +3086,10 @@ async function raccourciColler() {
   if (e.erreur) return notifier("Anonymiseur", "Presse-papiers indisponible : rien n'a été collé.", true);
   versEcouteur("COLLER");
   toucher(c);
-  journaliser("raccourci_coller", { ref: dossier, caracteres: texte.length, remplacements: r.nb_remplacements, entites: compteTypes(r.entites) });
+  journaliser(auto ? "collage_automatique" : "raccourci_coller", { ref: dossier, caracteres: texte.length, remplacements: r.nb_remplacements, entites: compteTypes(r.entites) });
   const n = r.nb_remplacements || 0;
   const avert = (r.avertissements || []).length ? " Attention : reconnaissance des noms inactive, relisez." : "";
+  if (auto && !n && !avert) return;
   notifier("Texte pseudonymisé collé", `${n} donnée(s) masquée(s), ${c ? `dossier « ${c.libelle || c.ref} »` : "aucun dossier courant : référence par défaut"}.${avert}`,
     !c || !!avert);
 }
@@ -3031,6 +3109,10 @@ async function raccourciReidentifier() {
   if (e.erreur) return notifier("Anonymiseur", "Presse-papiers indisponible.", true);
   toucher(c);
   journaliser("raccourci_reidentifier", { ref: dossier, caracteres: texte.length, remplacements: r.nb_remplacements, inconnus: inconnus.length });
+  if (FENETRE_LECTURE) {
+    const b64 = t => Buffer.from(t, "utf8").toString("base64");
+    versEcouteur(`LIRE	${b64("Anonymiseur : lecture en clair" + (c ? ` (${c.libelle || c.ref})` : ""))}	${b64(texteSansMarkdown(String(r.texte || "")))}`);
+  }
   notifier("Vrais noms remis dans le presse-papiers", `${r.nb_remplacements} marqueur(s) remplacé(s) : collez (Ctrl+V) dans votre messagerie, puis relisez.` +
     (inconnus.length ? ` ${inconnus.length} marqueur(s) inconnu(s) laissé(s) tels quels.` : ""), inconnus.length > 0);
 }
@@ -3040,6 +3122,13 @@ async function traiterRaccourci(action) {
   raccourciEnCours = true;
   try {
     if (action === "COLLER") await raccourciColler();
+    else if (action === "AUTO") await raccourciColler(true);
+    else if (action === "AUTO_FICHIER" || action === "AUTO_IMAGE") {
+      journaliser("collage_bloque", { contenu: action === "AUTO_FICHIER" ? "fichier" : "image" });
+      notifier("Collage bloqué par l'Anonymiseur", action === "AUTO_FICHIER"
+        ? "Un fichier ne peut pas être joint tel quel : clic droit sur le fichier → Envoyer vers → « Anonymiseur - copie pseudonymisée », puis joignez la copie."
+        : "Une image ne peut pas être pseudonymisée. Pour la coller quand même : clic droit → Coller.", true);
+    }
     else if (action === "REID") await raccourciReidentifier();
   } catch (e) {
     log("raccourci", action, e.message);
@@ -3063,7 +3152,8 @@ function demarrerEcouteur() {
         Buffer.from(SCRIPT_PS_ECOUTEUR, "utf16le").toString("base64")], {
         env: Object.assign({}, process.env, { ANON_ECOUTEUR_CODE: CODE_CSHARP_ECOUTEUR,
           ANON_VK_COLLER: vk(process.env.ANON_TOUCHE_COLLER) !== "0" ? vk(process.env.ANON_TOUCHE_COLLER) : "86",
-          ANON_VK_REID: vk(process.env.ANON_TOUCHE_REID) !== "0" ? vk(process.env.ANON_TOUCHE_REID) : "82" }),
+          ANON_VK_REID: vk(process.env.ANON_TOUCHE_REID) !== "0" ? vk(process.env.ANON_TOUCHE_REID) : "82",
+          ANON_APPLIS_AUTO: COLLAGE_AUTO ? APPLIS_AUTO : "" }),
         windowsHide: true, stdio: ["pipe", "pipe", "pipe"],
       });
     }
@@ -3080,7 +3170,9 @@ function demarrerEcouteur() {
     while ((i = tampon.indexOf("\n")) >= 0) {
       const ligne = tampon.slice(0, i).trim();
       tampon = tampon.slice(i + 1);
-      if (ligne === "HOTKEY:COLLER") traiterRaccourci("COLLER");
+      const evenement = /^HOTKEY:(COLLER|REID|AUTO|AUTO_FICHIER|AUTO_IMAGE)$/.exec(ligne);
+      if (evenement && evenement[1] !== "COLLER" && evenement[1] !== "REID") traiterRaccourci(evenement[1]);
+      else if (ligne === "HOTKEY:COLLER") traiterRaccourci("COLLER");
       else if (ligne === "HOTKEY:REID") traiterRaccourci("REID");
       else if (ligne) log("raccourcis :", ligne);
     }
@@ -3362,6 +3454,6 @@ if (process.argv.includes("--consignes-agent")) {
     refPour, TYPES_PAR_DEFAUT, SCRIPT_POWERSHELL_SELECTEUR, CODE_CSHARP_SELECTEUR, TITRE_SELECTEUR,
     TITRE_FICHIERS, TITRE_LIBELLE, lirePressePapiers, ecrirePressePapiers, ouvrirSelecteurFichiers, saisirLibelle,
     texteSansMarkdown, nettoyerLibelle, prochaineReference, journaliser, FICHIER_AFFAIRE,
-    appliquerModele, motifSouple, dotxVersDocx, ouvrirSurPoste, saisirTexte, TITRE_ENTITE, CONSIGNES_AGENT,
+    appliquerModele, motifSouple, dotxVersDocx, ouvrirSurPoste, saisirTexte, TITRE_ENTITE, CONSIGNES_AGENT, CODE_CSHARP_ECOUTEUR,
   };
 }

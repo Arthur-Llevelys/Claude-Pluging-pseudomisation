@@ -1,9 +1,9 @@
 # AxiorHub : Extension de pseudonymisation dans Claude Desktop
 **Créée par Timo Rainio Avocat** · Logiciel libre sous licence [GNU AGPL v3 ou ultérieure](LICENSE) · Windows, macOS, Linux
 
-## 📦 [Télécharger l'extension pour Claude Desktop](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-cabinet-1.9.1.mcpb)
+## 📦 [Télécharger l'extension pour Claude Desktop](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-cabinet-1.10.0.mcpb)
 
-*Nouveau : Version pour Mistral Vibe Desktop : [anonymiseur-vibe-1.9.1.zip](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-1.9.1.zip) (voir « Nouveau dans la 1.9 »)*
+*Nouveau : Version pour Mistral Vibe Desktop : [anonymiseur-vibe-1.10.0.zip](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-1.10.0.zip) (voir « Nouveau dans la 1.9 »)*
 
 ### Extension pour Claude Desktop qui permet de travailler avec Claude sur des dossiers clients sans que les données personnelles quittent votre poste. 
 
@@ -54,6 +54,18 @@ Un journal local trace chaque opération **sans aucune donnée en clair**.
 données réelles. Le texte ré-identifié est écrit sur votre poste ou dans le presse-papiers, jamais dans la conversation.
 
 ---
+## Nouveau dans la 1.10.0 : Ctrl + V protégé et lecture en clair
+
+| Geste | Ce qui se passe |
+|---|---|
+| **Ctrl + V** dans Claude Desktop (ou Vibe Desktop) | Le texte copié est **pseudonymisé d'office** avant d'être collé : plus de raccourci à retenir, plus d'oubli. Une bulle s'affiche seulement si des données ont été masquées. Partout ailleurs (Word, messagerie…), Ctrl + V reste un collage ordinaire. |
+| Ctrl + V d'un **fichier** ou d'une **image** dans Claude | **Bloqué**, avec une bulle d'explication : un fichier se joint par clic droit → Envoyer vers → « Anonymiseur - copie pseudonymisée » ; une image ne peut pas être pseudonymisée (pour la coller quand même : clic droit → Coller). |
+| Copier une réponse de Claude, puis **Ctrl + Alt + Maj + R** | Une fenêtre **« lecture en clair »** affiche la réponse avec les vrais noms (boutons Copier et Fermer) ; les vrais noms sont aussi placés dans le presse-papiers. Cette fenêtre est locale : rien n'est envoyé à l'IA. |
+
+Réglages (activés par défaut) : **« Ctrl+V pseudonymisé automatiquement dans Claude »** et **« Fenêtre lecture en clair »**.
+Ils nécessitent les « Raccourcis Windows ». La détection reste faite sur votre poste ou votre serveur : aucun texte en clair
+ne part chez un prestataire.
+
 ## Nouveau dans la 1.9 : la même extension dans Mistral Vibe Desktop
 
 L'Anonymiseur fonctionne aussi avec **Mistral Vibe Desktop** (mode Code, sessions locales), avec les mêmes outils, la
@@ -62,7 +74,7 @@ même détection, les mêmes tables de correspondance et les mêmes marqueurs qu
 **Installation (Windows)**
 
 1. Installez **Node.js** (version LTS, [nodejs.org](https://nodejs.org)) : Vibe ne le fournit pas, contrairement à Claude Desktop.
-2. Téléchargez [`paquets/anonymiseur-vibe-1.9.1.zip`](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-1.9.1.zip),
+2. Téléchargez [`paquets/anonymiseur-vibe-1.10.0.zip`](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-1.10.0.zip),
    décompressez-le, puis double-cliquez sur **`vibe\installer-pour-vibe.cmd`**.
 3. Une fenêtre s'ouvre : adresse du serveur et **clé d'API** (ou « Moteur local »), dossier racine des affaires, case
    **« Verrouiller le dossier racine pour Vibe »** (laissez-la cochée). Si l'extension est déjà installée dans Claude
@@ -176,7 +188,7 @@ Détails et mesures : [`prototype-autonome/RESULTATS.md`](prototype-autonome/RES
 
 1. **Claude Desktop** installé et connecté.
 
-2. **Téléchargez** [`paquets/anonymiseur-cabinet-1.9.1.mcpb`](paquets/) puis, **dans Claude Desktop** : Paramètres (`Ctrl` + `,`)
+2. **Téléchargez** [`paquets/anonymiseur-cabinet-1.10.0.mcpb`](paquets/) puis, **dans Claude Desktop** : Paramètres (`Ctrl` + `,`)
    → **Extensions** → glissez le fichier dans la fenêtre et validez l'installation.
 
 3. **Dans les réglages de l'extension :**
