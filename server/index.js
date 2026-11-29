@@ -104,7 +104,7 @@ function chargerReglagesFichier(fichier) {
 }
 chargerReglagesFichier(process.env.ANON_REGLAGES || "");
 
-const VERSION = "1.10.0";
+const VERSION = "1.11.0";
 const MODE_HTTP = process.argv.includes("--http");
 const SERVEUR = (process.env.ANON_SERVEUR || "http://127.0.0.1:8765").replace(/\/+$/, "");
 const CLE = process.env.ANON_CLE || "";
@@ -3385,6 +3385,106 @@ function demarrer() {
 // une extension locale (Vibe Desktop sous Windows). « node index.js --http » : écoute sur 127.0.0.1 seulement,
 // jeton obligatoire (ANON_HTTP_JETON, en-tête Authorization: Bearer), requêtes venant d'un navigateur refusées.
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Version 1.11.0 — extension de navigateur (Chrome, Edge) pour claude.ai et chatgpt.com. Elle parle à cette extension
+// locale (mode HTTP) : pseudonymiser ce que l'utilisateur envoie, ré-identifier les réponses pour les lui montrer dans
+// un panneau du navigateur. Seule une extension de navigateur (origine chrome-extension://…) appairée par l'utilisateur,
+// dans une fenêtre locale de confirmation, reçoit un jeton ; aucune page Web ne peut appeler ces points d'accès.
+// ---------------------------------------------------------------------------
+const FICHIER_NAVIGATEUR = path.join(path.dirname(FICHIER_ETAT), "navigateur.json");
+const RE_ORIGINE_EXTENSION = /^(chrome-extension|extension):\/\/[a-p]{32}$/;
+let appairageEnCours = false;
+const empreinte = t => crypto.createHash("sha256").update(String(t)).digest("hex");
+function navigateursAppaires() {
+  try { return JSON.parse(fs.readFileSync(FICHIER_NAVIGATEUR, "utf8")) || {}; } catch { return {}; }
+}
+const SCRIPT_PS_APPAIRAGE = `
+$ErrorActionPreference = 'Stop'
+${PS_PROPRIETAIRE}
+$r = [System.Windows.Forms.MessageBox]::Show($f, $env:ANON_APP_TEXTE, 'Anonymiseur (cabinet)', 'YesNo', 'Question', 'Button2')
+[Console]::Out.Write($(if ($r -eq 'Yes') { 'OUI' } else { 'NON' }))
+`;
+async function confirmerAppairage(code) {
+  const simule = process.env.ANON_APPAIRAGE_SIMULE;
+  if (simule) return simule === "oui";
+  if (process.platform !== "win32") return false;
+  const r = await lancerPowerShell(SCRIPT_PS_APPAIRAGE, { ANON_APP_TEXTE:
+    `Une extension de navigateur demande à utiliser l'Anonymiseur pour claude.ai et chatgpt.com.\n\n` +
+    `Code affiché par l'extension : ${code}\n\nAutoriser cette extension ? Ne répondez Oui que si vous venez de cliquer sur « Appairer » dans votre navigateur.` });
+  return /OUI/.test(r.sortie);
+}
+function lireCorps(req) {
+  return new Promise((ok, ko) => {
+    const morceaux = []; let taille = 0;
+    req.on("data", m => { taille += m.length; if (taille > 5 * 1024 * 1024) { ko(new Error("trop volumineux")); req.destroy(); } else morceaux.push(m); });
+    req.on("end", () => { try { ok(morceaux.length ? JSON.parse(Buffer.concat(morceaux).toString("utf8")) : {}); } catch { ko(new Error("JSON invalide")); } });
+    req.on("error", ko);
+  });
+}
+async function requeteNavigateur(req, res, json) {
+  const origine = String(req.headers.origin || "");
+  if (!RE_ORIGINE_EXTENSION.test(origine)) return json(res, 403, { erreur: "réservé à l'extension de navigateur de l'Anonymiseur" });
+  res.setHeader("Access-Control-Allow-Origin", origine);
+  res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+  res.setHeader("Access-Control-Allow-Methods", "POST");
+  if (req.method === "OPTIONS") return json(res, 204);
+  if (req.method !== "POST") return json(res, 405, { erreur: "méthode non prise en charge" });
+  const chemin = (req.url || "").split("?")[0];
+  try {
+    const corps = await lireCorps(req);
+    if (chemin === "/navigateur/appairer") {
+      if (appairageEnCours) return json(res, 429, { erreur: "une demande d'appairage est déjà affichée" });
+      appairageEnCours = true;
+      try {
+        const code = String(corps.code || "").replace(/\D/g, "").slice(0, 6);
+        if (code.length !== 6) return json(res, 400, { erreur: "code d'appairage invalide" });
+        if (!(await confirmerAppairage(code))) { journaliser("navigateur_appairage", { accepte: false }); return json(res, 403, { erreur: "appairage refusé sur le poste" }); }
+        const jeton = crypto.randomBytes(32).toString("base64url");
+        const liste = navigateursAppaires();
+        liste[origine] = { empreinte: empreinte(jeton), le: Date.now() };
+        fs.mkdirSync(path.dirname(FICHIER_NAVIGATEUR), { recursive: true });
+        fs.writeFileSync(FICHIER_NAVIGATEUR, JSON.stringify(liste, null, 2), "utf8");
+        journaliser("navigateur_appairage", { accepte: true });
+        return json(res, 200, { jeton });
+      } finally { appairageEnCours = false; }
+    }
+    // Toutes les autres demandes : jeton de cette extension
+    const fiche = navigateursAppaires()[origine];
+    const fourni = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+    if (!fiche || !fourni || !crypto.timingSafeEqual(Buffer.from(empreinte(fourni)), Buffer.from(fiche.empreinte))) {
+      return json(res, 401, { erreur: "extension non appairée : cliquez sur « Appairer » dans ses options" });
+    }
+    const { c, dossier } = refRaccourci();
+    if (chemin === "/navigateur/etat") {
+      return json(res, 200, { version: VERSION, dossier: c ? (c.libelle || c.ref) : null, reference: dossier });
+    }
+    const texte = String(corps.texte || "");
+    if (!texte.trim()) return json(res, 400, { erreur: "texte vide" });
+    if (texte.length > 1000000) return json(res, 413, { erreur: "texte trop long" });
+    if (chemin === "/navigateur/pseudonymiser") {
+      const r = await anonymiserTexte(texte, dossier);
+      toucher(c);
+      journaliser("navigateur_pseudonymiser", { ref: dossier, site: String(corps.site || "").slice(0, 30), caracteres: texte.length,
+        remplacements: r.nb_remplacements, entites: compteTypes(r.entites) });
+      return json(res, 200, { texte: String(r.texte || ""), remplacements: r.nb_remplacements || 0, avertissements: r.avertissements || [],
+        dossier: c ? (c.libelle || c.ref) : null });
+    }
+    if (chemin === "/navigateur/reidentifier") {
+      if (!trouverMarqueurs(texte, await typesMarqueurs()).length) return json(res, 200, { texte, remplacements: 0, inconnus: [] });
+      const r = await (await appelApi("/api/reidentifier", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texte, dossier }),
+      })).json();
+      journaliser("navigateur_reidentifier", { ref: dossier, caracteres: texte.length, remplacements: r.nb_remplacements,
+        inconnus: (r.marqueurs_inconnus || []).length });
+      return json(res, 200, { texte: String(r.texte || ""), remplacements: r.nb_remplacements || 0, inconnus: r.marqueurs_inconnus || [] });
+    }
+    return json(res, 404, { erreur: "inconnu" });
+  } catch (e) {
+    log("navigateur :", e.message);
+    return json(res, e instanceof ErreurOutil ? 502 : 500, { erreur: e instanceof ErreurOutil ? e.message.slice(0, 300) : "erreur interne" });
+  }
+}
+
 function demarrerHttp() {
   const http = require("http");
   const port = parseInt(process.env.ANON_HTTP_PORT || "8790", 10) || 8790;
@@ -3398,6 +3498,8 @@ function demarrerHttp() {
     res.end(b);
   };
   const serveur = http.createServer((req, res) => {
+    // Extension de navigateur appairée (1.11.0) : seule exception à l'interdiction des requêtes venant d'un navigateur
+    if (hotesAdmis.has(String(req.headers.host || "").toLowerCase()) && (req.url || "").startsWith("/navigateur/")) return requeteNavigateur(req, res, json);
     // Protection contre les pages Web (rebinding DNS, requêtes d'un navigateur) et les autres programmes du poste
     if (!hotesAdmis.has(String(req.headers.host || "").toLowerCase()) || req.headers.origin) return json(res, 403, { erreur: "refusé" });
     const fourni = crypto.createHash("sha256").update(String(req.headers.authorization || "")).digest();

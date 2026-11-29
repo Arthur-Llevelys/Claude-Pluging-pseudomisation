@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Anonymiseur : appairage</title>
+<style>
+  body { font: 15px/1.55 system-ui, sans-serif; max-width: 640px; margin: 30px auto; padding: 0 16px; color: #1d1d1b; }
+  h1 { font-size: 20px; }
+  .code { font-size: 32px; letter-spacing: 6px; font-weight: 600; color: #1f5132; margin: 10px 0; }
+  button { font: inherit; padding: 8px 16px; border-radius: 6px; border: 0; background: #1f5132; color: #fff; cursor: pointer; }
+  input { font: inherit; width: 90px; padding: 4px 6px; }
+  .ok { color: #1f5132; font-weight: 600; } .ko { color: #b3261e; font-weight: 600; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<h1>🛡 Anonymiseur (cabinet) pour claude.ai et ChatGPT</h1>
+<p>Cette extension utilise l'Anonymiseur installé sur ce poste : il doit être lancé (il démarre avec Windows après
+<code>installer-pour-navigateur.cmd</code> ou <code>installer-pour-vibe.cmd</code>).</p>
+<p><label>Port de l'Anonymiseur local : <input id="port" type="number" min="1024" max="65535" value="8790"></label>
+<small>(8790 sauf réglage contraire)</small></p>
+<p>1. Cliquez sur <b>Appairer</b>. 2. Une fenêtre s'ouvre sur votre bureau Windows : vérifiez que le code est le même
+qu'ici, puis répondez <b>Oui</b>.</p>
+<button id="appairer">Appairer</button>
+<div class="code" id="code"></div>
+<p id="resultat"></p>
+<p><small>AxiorHub Pseudonymisation Claude - Créée par Timo Rainio Avocat — logiciel libre (GNU AGPL v3 ou ultérieure).</small></p>
+<script src="options.js"></script>
+</body>
+</html>

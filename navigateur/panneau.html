@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Anonymiseur : lecture en clair</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 0; color: #1d1d1b; background: #fafaf7; }
+  header { padding: 12px 14px; background: #1f5132; color: #fff; }
+  header h1 { font-size: 15px; margin: 0; }
+  header p { margin: 4px 0 0; font-size: 12px; opacity: .85; }
+  main { padding: 12px 14px; }
+  .etat { font-size: 12px; color: #555; margin-bottom: 10px; }
+  .erreur { color: #b3261e; }
+  button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #1f5132; background: #fff; color: #1f5132; cursor: pointer; }
+  button.principal { background: #1f5132; color: #fff; }
+  article { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+  article .meta { font-size: 11px; color: #777; display: flex; justify-content: space-between; align-items: center; }
+  article pre { white-space: pre-wrap; word-wrap: break-word; font: inherit; margin: 8px 0 0; }
+  .vide { color: #777; font-style: italic; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛡 Lecture en clair</h1>
+  <p>Affiché sur ce poste seulement : rien n'est renvoyé au site ni à l'IA.</p>
+</header>
+<main>
+  <div class="etat" id="etat">Connexion à l'Anonymiseur…</div>
+  <button class="principal" id="presse-papiers">Remettre les vrais noms dans le texte copié</button>
+  <div id="liste"></div>
+</main>
+<script src="panneau.js"></script>
+</body>
+</html>

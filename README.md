@@ -1,9 +1,9 @@
 # AxiorHub : Extension de pseudonymisation dans Claude Desktop
 **Créée par Timo Rainio Avocat** · Logiciel libre sous licence [GNU AGPL v3 ou ultérieure](LICENSE) · Windows, macOS, Linux
 
-## 📦 [Télécharger l'extension pour Claude Desktop](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-cabinet-1.10.0.mcpb)
+## 📦 [Télécharger l'extension pour Claude Desktop](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-cabinet-1.11.0.mcpb)
 
-*Nouveau : Version pour Mistral Vibe Desktop : [anonymiseur-vibe-1.10.0.zip](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-1.10.0.zip) (voir « Nouveau dans la 1.9 »)*
+*Nouveau : Version pour Mistral Vibe Desktop : [anonymiseur-vibe-et-navigateur-1.11.0.zip](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip) (voir « Nouveau dans la 1.9 »)*
 
 ### Extension pour Claude Desktop qui permet de travailler avec Claude sur des dossiers clients sans que les données personnelles quittent votre poste. 
 
@@ -54,6 +54,38 @@ Un journal local trace chaque opération **sans aucune donnée en clair**.
 données réelles. Le texte ré-identifié est écrit sur votre poste ou dans le presse-papiers, jamais dans la conversation.
 
 ---
+## Nouveau dans la 1.11.0 : claude.ai et ChatGPT dans le navigateur
+
+Une extension pour **Chrome** et **Edge** protège ce que vous envoyez à **claude.ai** et **chatgpt.com**. Elle s'appuie
+sur l'Anonymiseur installé sur votre poste : la détection reste faite chez vous (poste ou serveur du cabinet), aucun
+texte en clair ne part chez un prestataire.
+
+| Geste sur claude.ai ou chatgpt.com | Ce qui se passe |
+|---|---|
+| Coller un texte (Ctrl + V, clic droit → Coller) | Pseudonymisé avant d'entrer dans la zone de saisie ; une bulle indique le nombre de données masquées |
+| Taper un texte puis l'envoyer (Entrée, bouton d'envoi) | Pseudonymisé juste avant de partir |
+| Joindre un fichier (glisser, coller, trombone) | **Bloqué**, sauf les copies « (pseudonymisé) » créées par clic droit → Envoyer vers → Anonymiseur |
+| Lire la réponse | Cliquez sur l'icône de l'extension : un **panneau latéral** l'affiche avec les vrais noms (gardée en mémoire seulement, jamais renvoyée au site) |
+| Anonymiseur local arrêté | Rien ne part : collage et envoi bloqués, avec une bulle d'explication |
+
+Les vrais noms ne sont volontairement **pas** remis dans la page du site, qui pourrait les lire : ils restent dans le
+panneau de l'extension, sur votre poste.
+
+**Installation (Windows)**
+
+1. Téléchargez [`paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip`](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip)
+   et décompressez-le. Installez **Node.js** (version LTS, [nodejs.org](https://nodejs.org)) si ce n'est pas déjà fait.
+2. Double-cliquez sur **`vibe\installer-pour-navigateur.cmd`** : l'Anonymiseur tourne désormais sur le poste et démarre
+   avec Windows (inutile si vous avez déjà installé la version Vibe).
+3. Ouvrez `chrome://extensions` (ou `edge://extensions`), activez le **Mode développeur**, cliquez sur **« Charger
+   l'extension non empaquetée »** et choisissez le dossier **`navigateur`** de l'archive.
+4. **Détails → Options de l'extension → Appairer** : une fenêtre Windows s'ouvre, vérifiez que le code est le même,
+   répondez **Oui**. Seule cette extension, autorisée par vous, peut ensuite utiliser l'Anonymiseur ; aucune page Web ne le peut.
+5. Actualisez vos onglets claude.ai / chatgpt.com.
+
+Limites : les sites changent régulièrement leur page ; si un geste n'est plus protégé, une mise à jour de l'extension
+sera nécessaire. Ce que vous tapez reste visible du site **avant** l'envoi (brouillon). Relisez toujours avant d'envoyer.
+
 ## Nouveau dans la 1.10.0 : Ctrl + V protégé et lecture en clair
 
 | Geste | Ce qui se passe |
@@ -74,7 +106,7 @@ même détection, les mêmes tables de correspondance et les mêmes marqueurs qu
 **Installation (Windows)**
 
 1. Installez **Node.js** (version LTS, [nodejs.org](https://nodejs.org)) : Vibe ne le fournit pas, contrairement à Claude Desktop.
-2. Téléchargez [`paquets/anonymiseur-vibe-1.10.0.zip`](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-1.10.0.zip),
+2. Téléchargez [`paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip`](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip),
    décompressez-le, puis double-cliquez sur **`vibe\installer-pour-vibe.cmd`**.
 3. Une fenêtre s'ouvre : adresse du serveur et **clé d'API** (ou « Moteur local »), dossier racine des affaires, case
    **« Verrouiller le dossier racine pour Vibe »** (laissez-la cochée). Si l'extension est déjà installée dans Claude
@@ -188,7 +220,7 @@ Détails et mesures : [`prototype-autonome/RESULTATS.md`](prototype-autonome/RES
 
 1. **Claude Desktop** installé et connecté.
 
-2. **Téléchargez** [`paquets/anonymiseur-cabinet-1.10.0.mcpb`](paquets/) puis, **dans Claude Desktop** : Paramètres (`Ctrl` + `,`)
+2. **Téléchargez** [`paquets/anonymiseur-cabinet-1.11.0.mcpb`](paquets/) puis, **dans Claude Desktop** : Paramètres (`Ctrl` + `,`)
    → **Extensions** → glissez le fichier dans la fenêtre et validez l'installation.
 
 3. **Dans les réglages de l'extension :**
@@ -271,7 +303,7 @@ L'extension parle MCP, un protocole ouvert que d'autres assistants commencent à
 | Assistant | Possible ? | Ce qu'il faudrait |
 |---|---|---|
 | **Mistral Vibe Desktop** (mode Code, sessions locales) | **Oui, depuis la 1.9** | Installateur `vibe/installer-pour-vibe.cmd` : extension en tâche de fond et dossier verrouillé (voir « Nouveau dans la 1.9 ») |
-| **ChatGPT** | Pas directement : ChatGPT n'accepte que des serveurs distants, et l'accès complet (écriture des livrables) est réservé aux offres Business et Enterprise | Rendre l'extension joignable par un tunnel sécurisé (« Secure MCP Tunnel » d'OpenAI), avec authentification |
+| **ChatGPT** (chatgpt.com) et **claude.ai** dans le navigateur | **Oui, depuis la 1.11.0** | Extension Chrome / Edge (voir « Nouveau dans la 1.11.0 ») ; l'application ChatGPT de bureau n'est pas couverte |
 
 En attendant, les gestes **Ctrl + Alt + Maj + V** (coller pseudonymisé), **Ctrl + Alt + Maj + R** (remettre les vrais noms)
 et **Envoyer vers → « Anonymiseur - copie pseudonymisée »** fonctionnent dans n'importe quelle fenêtre, y compris

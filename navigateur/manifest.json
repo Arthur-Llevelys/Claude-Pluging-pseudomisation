@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Anonymiseur (cabinet) pour claude.ai et ChatGPT",
+  "short_name": "Anonymiseur",
+  "version": "1.11.0",
+  "description": "AxiorHub Pseudonymisation Claude - Créée par Timo Rainio Avocat. Pseudonymise sur votre poste ce que vous envoyez à claude.ai et chatgpt.com, et affiche les réponses avec les vrais noms dans un panneau local.",
+  "permissions": ["storage", "sidePanel", "clipboardRead"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "background": { "service_worker": "service.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/*", "https://chatgpt.com/*", "https://chat.openai.com/*"],
+      "js": ["contenu.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "side_panel": { "default_path": "panneau.html" },
+  "options_page": "options.html",
+  "action": { "default_title": "Anonymiseur : lecture en clair", "default_icon": "icone.png" },
+  "icons": { "128": "icone.png" }
+}

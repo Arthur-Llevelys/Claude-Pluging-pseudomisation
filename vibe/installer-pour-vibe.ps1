@@ -13,6 +13,7 @@ param(
   [switch]$Reglages,
   [switch]$Desinstaller,
   [switch]$ChoisirDossier,
+  [switch]$Navigateur,
   [string]$Verrouiller = '',
   [string]$Deverrouiller = '',
   [switch]$SansFenetre,
@@ -354,10 +355,20 @@ try {
   New-Item -ItemType Directory -Force -Path $cible | Out-Null
   Remove-Item -LiteralPath (Join-Path $cible 'server') -Recurse -Force -ErrorAction SilentlyContinue
   Copy-Item -LiteralPath (Join-Path $source 'server') -Destination $cible -Recurse -Force
-  MettreAJourConfigVibe $true $port $jeton
-  EcrireAgent
+  if (-not $Navigateur) {
+    MettreAJourConfigVibe $true $port $jeton
+    EcrireAgent
+  }
   InstallerLancement
   if (-not (LancerExtension $port)) { throw "l'extension ne répond pas sur le port $port (port déjà utilisé ?)" }
+  if ($Navigateur) {
+    Dire ("L'Anonymiseur tourne sur ce poste (il démarrera avec Windows).`n`n" +
+      "Il reste à ajouter l'extension au navigateur (Chrome ou Edge) :`n" +
+      "1. Ouvrez chrome://extensions (ou edge://extensions) et activez le « Mode développeur ».`n" +
+      "2. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier « navigateur » de cette archive.`n" +
+      "3. Dans les options de l'extension, cliquez sur « Appairer », puis répondez Oui à la fenêtre Windows.")
+    exit 0
+  }
   if ($env:ANON_INSTALL_VERROUILLER -eq '1') { $script:verrouillerRacine = $true }
   $verrou = ''
   if ($script:verrouillerRacine -and $r['ANON_DOSSIER_TRAVAIL'] -and (Test-Path -LiteralPath $r['ANON_DOSSIER_TRAVAIL'])) {
