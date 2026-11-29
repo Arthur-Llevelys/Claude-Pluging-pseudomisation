@@ -73,15 +73,20 @@ panneau de l'extension, sur votre poste.
 
 **Installation (Windows)**
 
+## 📦 [Télécharger l'extension pour un navigateur Chrome](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip) 
+
+*L'ajout de l'extension dans le PlayStore de Google est en cours)*
+
 1. Téléchargez [`paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip`](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip)
    et décompressez-le. Installez **Node.js** (version LTS, [nodejs.org](https://nodejs.org)) si ce n'est pas déjà fait.
 2. Double-cliquez sur **`vibe\installer-pour-navigateur.cmd`** : l'Anonymiseur tourne désormais sur le poste et démarre
    avec Windows (inutile si vous avez déjà installé la version Vibe).
 3. Ouvrez `chrome://extensions` (ou `edge://extensions`), activez le **Mode développeur**, cliquez sur **« Charger
    l'extension non empaquetée »** et choisissez le dossier **`navigateur`** de l'archive.
-4. **Détails → Options de l'extension → Appairer** : une fenêtre Windows s'ouvre, vérifiez que le code est le même,
-   répondez **Oui**. Seule cette extension, autorisée par vous, peut ensuite utiliser l'Anonymiseur ; aucune page Web ne le peut.
-5. Actualisez vos onglets claude.ai / chatgpt.com.
+4. Dans les régales de l'extention, cliquez sur **Détails → Options de l'extension → Appairer** : une fenêtre Windows s'ouvre,
+   vérifiez que le code est le même, répondez **Oui**. Seule cette extension, autorisée par vous, peut ensuite utiliser l'Anonymiseur ;
+   aucune page Web ne le peut.
+6. Actualisez vos onglets claude.ai / chatgpt.com.
 
 Limites : les sites changent régulièrement leur page ; si un geste n'est plus protégé, une mise à jour de l'extension
 sera nécessaire. Ce que vous tapez reste visible du site **avant** l'envoi (brouillon). Relisez toujours avant d'envoyer.
