@@ -23,14 +23,20 @@ Courrier enregistré avec les données restituées : « Madame Hélène Vasseur�
 >
 > **Comment ça fonctionne ?**
 >
-> - **Ne pas faire :** taper une instruction ou copier/coller un texte directement dans la conversation de Claude Desktop ou joindre
->  ou glisser des fichiers dans la zone de saisie de Claude — ils partent tels quels à Anthropic ;
-> - **Ce qu'il faut faire :** Il faut laisser les pièces dans le dossier dédié à l'affaire et demander à Claude : « Choisis le dossier de l'affaire »
->   ou : « Ouvre un nouveau dossier » ;
-> - **Pour un texte**, il faut soit sélectionner le texte, copier le texte ( **Ctrl + C** ) , puis demandez à Claude de « lire le presse-papiers »,
->   soit depuis la version 1.7.0 : sélectionner le texte à copier, copier le texte ( **Ctrl + C** ) puis coller le dans
->   la case des instructions de Claude Desktop en appuyant simultanément sur :  **Ctrl + Alt + Maj + V** (« cela colle le texte pseudonymisé ») ;
-> - **Pour un fichier**, effectuer un clic droit → **Envoyer vers → « Anonymiseur - copie pseudonymisée »**, puis glissez la copie dans Claude.
+> - **À ne pas faire :** taper des noms ou des données identifiantes directement dans la conversation, ou y glisser un
+>   fichier : ce que vous tapez et les fichiers glissés partent tels quels à Anthropic.
+> - **Pour les pièces d'un dossier :** laissez-les dans le dossier de l'affaire et demandez à Claude : « Choisis le dossier
+>   de l'affaire » ou « Ouvre un nouveau dossier ». Claude ne les lit que sous leur forme pseudonymisée.
+> - **Pour un texte** (courriel, extrait…) : copiez-le (**Ctrl + C**), puis collez-le dans Claude Desktop avec
+>   **Ctrl + V** : depuis la version 1.10, il est pseudonymisé automatiquement avant d'être collé. Vous pouvez aussi
+>   demander à Claude de « lire le presse-papiers ».
+> - **Pour un fichier isolé :** clic droit sur le fichier → **Envoyer vers → « Anonymiseur - copie pseudonymisée »**,
+>   puis glissez cette copie dans Claude. Un fichier collé directement avec Ctrl + V est bloqué.
+> - **Pour lire la réponse avec les vrais noms :** copiez-la, puis **Ctrl + Alt + Maj + R** : elle s'affiche en clair
+>   dans une fenêtre locale et dans le presse-papiers. Pour un courrier ou un acte, demandez à Claude de l'enregistrer :
+>   le fichier Word est écrit en clair dans le dossier de l'affaire.
+> - **Sur claude.ai ou ChatGPT dans le navigateur :** utilisez l'extension Chrome / Edge (version 1.11), qui protège de
+>   la même façon le collage et l'envoi.
 
 ---
 ## Installation de l'extension dans Claude Desktop (Windows)
