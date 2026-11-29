@@ -33,6 +33,62 @@ Courrier enregistré avec les données restituées : « Madame Hélène Vasseur�
 > - **Pour un fichier**, effectuer un clic droit → **Envoyer vers → « Anonymiseur - copie pseudonymisée »**, puis glissez la copie dans Claude.
 
 ---
+## Installation de l'extension dans Claude Desktop (Windows)
+
+1. **Claude Desktop** installé et connecté.
+
+2. **Téléchargez** [`paquets/anonymiseur-cabinet-1.11.0.mcpb`](paquets/) puis, **dans Claude Desktop** : Paramètres (`Ctrl` + `,`)
+   → **Extensions** → glissez le fichier dans la fenêtre et validez l'installation.
+
+3. **Dans les réglages de l'extension :**
+   - **Dossier racine de vos dossiers** : le dossier qui contient vos affaires ;
+   - **sans serveur** : cochez **Moteur local (sans serveur)** ;
+   - **avec un serveur d'anonymisation** : laissez « Moteur local » décoché, renseignez la **clé d'API** et l'**adresse du
+     serveur**, par exemple `http://192.168.1.10:8765`. L'adresse proposée par défaut, `http://127.0.0.1:8765`, ne convient
+     que si le serveur tourne sur le même ordinateur ;
+   - **Raccourcis Windows** (coché par défaut) : `Ctrl` + `Alt` + `Maj` + `V`, `Ctrl` + `Alt` + `Maj` + `R` et « Envoyer vers » ;
+   - facultatif : dossier de vos modèles Word, messagerie IMAP (le mot de passe est stocké chiffré par Claude Desktop).
+
+4. **Ollama** (reconnaissance des noms - facultatif) : installez-le depuis [ollama.com](https://ollama.com/download), puis
+   dans un terminal :
+   ```
+   ollama pull ministral-3:3b
+   ```
+   Le modèle (2,8 Go) n'est téléchargé qu'une fois. Sans Ollama, l'extension fonctionne avec les règles seules et vous le signale.
+
+5. Facultatif, pour les PDF scannés : **Tesseract**
+   (Windows : programme d'installation « [Tesseract at UB Mannheim](https://tesseractocr.org/fr/install/) », en cochant la langue
+   française).
+
+   Pour ajouter le français dans Tesseract
+   - Ouvrez cette page : https://github.com/tesseract-ocr/tessdata/raw/main/fra.traineddata
+   - Elle télécharge directement le fichier fra.traineddata.
+   - Copiez le fichier téléchargé dans :
+   ```
+   C:\Program Files\Tesseract-OCR\tessdata
+   ```
+   Si Windows demande une autorisation pour coller dans Program Files, cliquez sur Continuer et validez avec votre compte administrateur.
+   Fermez puis rouvrez PowerShell, puis tapez :
+   ```
+   tesseract --list-langs
+   ```
+   Vous devriez maintenant voir :
+   ```
+   eng
+   fra
+   osd
+   ```
+   
+6. Pour voir les notifications des raccourcis : Paramètres Windows → Système → **Notifications**, activées, avec
+   « Windows PowerShell » autorisé (c'est lui qui affiche les bulles de l'Anonymiseur), et « Ne pas déranger » désactivé.
+
+7. Ouvrez une nouvelle conversation et dites : « Vérifie l'anonymiseur ». La réponse doit indiquer « moteur local » ou
+   « serveur joignable » et « Clé d'API : acceptée ».
+
+Serveur Linux (facultatif) : voir [`serveur-ubuntu/LISEZMOI.md`](serveur-ubuntu/LISEZMOI.md) (`sudo bash install.sh`).
+
+---
+
 ## Comment utiliser l'extension avec Claude ?
 
 | Vous dites à Claude | Ce qui se passe sur votre poste |
@@ -71,7 +127,7 @@ texte en clair ne part chez un prestataire.
 Les vrais noms ne sont volontairement **pas** remis dans la page du site, qui pourrait les lire : ils restent dans le
 panneau de l'extension, sur votre poste.
 
-**Installation (Windows)**
+**Installation de l'extension dans le navigateur (Windows)**
 
 ## 📦 [Télécharger l'extension pour un navigateur Chrome](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip) 
 
@@ -108,7 +164,7 @@ ne part chez un prestataire.
 L'Anonymiseur fonctionne aussi avec **Mistral Vibe Desktop** (mode Code, sessions locales), avec les mêmes outils, la
 même détection, les mêmes tables de correspondance et les mêmes marqueurs que dans Claude.
 
-**Installation (Windows)**
+**Installation de l'extension spécifiquement pour Mistral Vibe Desktop (Windows)**
 
 1. Installez **Node.js** (version LTS, [nodejs.org](https://nodejs.org)) : Vibe ne le fournit pas, contrairement à Claude Desktop.
 2. Téléchargez [`paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip`](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip),
@@ -219,61 +275,6 @@ ni envoi de données. L'extension refuse toute adresse Internet et les modèles 
 proposé par le modèle que s'il figure mot pour mot dans le texte.
 
 Détails et mesures : [`prototype-autonome/RESULTATS.md`](prototype-autonome/RESULTATS.md).
-
----
-## Installation (Windows)
-
-1. **Claude Desktop** installé et connecté.
-
-2. **Téléchargez** [`paquets/anonymiseur-cabinet-1.11.0.mcpb`](paquets/) puis, **dans Claude Desktop** : Paramètres (`Ctrl` + `,`)
-   → **Extensions** → glissez le fichier dans la fenêtre et validez l'installation.
-
-3. **Dans les réglages de l'extension :**
-   - **Dossier racine de vos dossiers** : le dossier qui contient vos affaires ;
-   - **sans serveur** : cochez **Moteur local (sans serveur)** ;
-   - **avec un serveur d'anonymisation** : laissez « Moteur local » décoché, renseignez la **clé d'API** et l'**adresse du
-     serveur**, par exemple `http://192.168.1.10:8765`. L'adresse proposée par défaut, `http://127.0.0.1:8765`, ne convient
-     que si le serveur tourne sur le même ordinateur ;
-   - **Raccourcis Windows** (coché par défaut) : `Ctrl` + `Alt` + `Maj` + `V`, `Ctrl` + `Alt` + `Maj` + `R` et « Envoyer vers » ;
-   - facultatif : dossier de vos modèles Word, messagerie IMAP (le mot de passe est stocké chiffré par Claude Desktop).
-
-4. **Ollama** (reconnaissance des noms - facultatif) : installez-le depuis [ollama.com](https://ollama.com/download), puis
-   dans un terminal :
-   ```
-   ollama pull ministral-3:3b
-   ```
-   Le modèle (2,8 Go) n'est téléchargé qu'une fois. Sans Ollama, l'extension fonctionne avec les règles seules et vous le signale.
-
-5. Facultatif, pour les PDF scannés : **Tesseract**
-   (Windows : programme d'installation « [Tesseract at UB Mannheim](https://tesseractocr.org/fr/install/) », en cochant la langue
-   française).
-
-   Pour ajouter le français dans Tesseract
-   - Ouvrez cette page : https://github.com/tesseract-ocr/tessdata/raw/main/fra.traineddata
-   - Elle télécharge directement le fichier fra.traineddata.
-   - Copiez le fichier téléchargé dans :
-   ```
-   C:\Program Files\Tesseract-OCR\tessdata
-   ```
-   Si Windows demande une autorisation pour coller dans Program Files, cliquez sur Continuer et validez avec votre compte administrateur.
-   Fermez puis rouvrez PowerShell, puis tapez :
-   ```
-   tesseract --list-langs
-   ```
-   Vous devriez maintenant voir :
-   ```
-   eng
-   fra
-   osd
-   ```
-   
-6. Pour voir les notifications des raccourcis : Paramètres Windows → Système → **Notifications**, activées, avec
-   « Windows PowerShell » autorisé (c'est lui qui affiche les bulles de l'Anonymiseur), et « Ne pas déranger » désactivé.
-
-7. Ouvrez une nouvelle conversation et dites : « Vérifie l'anonymiseur ». La réponse doit indiquer « moteur local » ou
-   « serveur joignable » et « Clé d'API : acceptée ».
-
-Serveur Linux (facultatif) : voir [`serveur-ubuntu/LISEZMOI.md`](serveur-ubuntu/LISEZMOI.md) (`sudo bash install.sh`).
 
 ---
 ## Dépannage
