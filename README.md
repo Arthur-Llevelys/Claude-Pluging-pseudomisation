@@ -329,6 +329,9 @@ sa forme pseudonymisée.
 - La reconnaissance des noms par un petit modèle prend environ 15 à 30 s par page sur un portable sans carte graphique.
 - L'OCR peut déformer un nom propre, qui échappe alors au masquage : relisez les PDF scannés.
 - Un PDF contenant déjà des marqueurs ne peut pas être ré-identifié : faites produire un Word.
+- si le mot « Claude » est masqué dans un texte que vous collez, vous pouvez : demander à Claude de corriger le dossier
+  (« Claude n'est pas une personne », avec l'outil corriger_entite) ; ou coller ce texte tel quel par
+  clic droit → Coller, s'il ne contient aucune donnée client.
 
 ---
 ## Licence
