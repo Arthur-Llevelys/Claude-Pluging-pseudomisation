@@ -55,14 +55,14 @@ Courrier enregistré avec les données restituées : « Madame Hélène Vasseur�
    - **Raccourcis Windows** (coché par défaut) : `Ctrl` + `Alt` + `Maj` + `V`, `Ctrl` + `Alt` + `Maj` + `R` et « Envoyer vers » ;
    - facultatif : dossier de vos modèles Word, messagerie IMAP (le mot de passe est stocké chiffré par Claude Desktop).
 
-4. **Ollama** (reconnaissance des noms - facultatif) : installez-le depuis [ollama.com](https://ollama.com/download), puis
+4. **Facultatif : Installez Ollama** ( pour une meilleure reconnaissance des noms) : installez-le depuis [ollama.com](https://ollama.com/download), puis
    dans un terminal :
    ```
    ollama pull ministral-3:3b
    ```
    Le modèle (2,8 Go) n'est téléchargé qu'une fois. Sans Ollama, l'extension fonctionne avec les règles seules et vous le signale.
 
-5. Facultatif, pour les PDF scannés : **Tesseract**
+5. **Facultatif : pour les PDF scannés, installez Tesseract**
    (Windows : programme d'installation « [Tesseract at UB Mannheim](https://tesseractocr.org/fr/install/) », en cochant la langue
    française).
 
