@@ -48,8 +48,8 @@ Courrier enregistré avec les données restituées : « Madame Hélène Vasseur�
 
 3. **Dans les réglages de l'extension :**
    - **Dossier racine de vos dossiers** : le dossier qui contient vos affaires ;
-   - **sans serveur** : cochez **Moteur local (sans serveur)** ;
-   - **avec un serveur d'anonymisation** : laissez « Moteur local » décoché, renseignez la **clé d'API** et l'**adresse du
+   - **Mode sans serveur linux** : cochez **Moteur local (sans serveur)** ;
+   - **Mode avec un serveur d'anonymisation sous linux** : laissez « Moteur local » décoché, renseignez la **clé d'API** et l'**adresse du
      serveur**, par exemple `http://192.168.1.10:8765`. L'adresse proposée par défaut, `http://127.0.0.1:8765`, ne convient
      que si le serveur tourne sur le même ordinateur ;
    - **Raccourcis Windows** (coché par défaut) : `Ctrl` + `Alt` + `Maj` + `V`, `Ctrl` + `Alt` + `Maj` + `R` et « Envoyer vers » ;
