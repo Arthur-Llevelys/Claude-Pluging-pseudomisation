@@ -41,7 +41,7 @@ Courrier enregistré avec les données restituées : « Madame Hélène Vasseur�
 ---
 ## Installation de l'extension dans Claude Desktop (Windows)
 
-1. **Claude Desktop** installé et connecté.
+1. **[Claude Desktop](https://claude.com/fr/download)** installé et connecté. (un abonnement est nécessaire).
 
 2. **Téléchargez** [`paquets/anonymiseur-cabinet-1.11.0.mcpb`](paquets/) puis, **dans Claude Desktop** : Paramètres (`Ctrl` + `,`)
    → **Extensions** → glissez le fichier dans la fenêtre et validez l'installation.
