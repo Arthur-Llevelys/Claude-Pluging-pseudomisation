@@ -91,7 +91,7 @@ Courrier enregistré avec les données restituées : « Madame Hélène Vasseur�
 7. Ouvrez une nouvelle conversation et dites : « Vérifie l'anonymiseur ». La réponse doit indiquer « moteur local » ou
    « serveur joignable » et « Clé d'API : acceptée ».
 
-Serveur Linux (facultatif) : voir [`serveur-ubuntu/LISEZMOI.md`](serveur-ubuntu/LISEZMOI.md) (`sudo bash install.sh`).
+Serveur d’anonymisation Ubuntu (facultatif) : voir la section « Installation du serveur d’anonymisation Ubuntu » ci-dessous.
 
 ---
 
@@ -293,6 +293,36 @@ ni envoi de données. L'extension refuse toute adresse Internet et les modèles 
 proposé par le modèle que s'il figure mot pour mot dans le texte.
 
 Détails et mesures : [`prototype-autonome/RESULTATS.md`](prototype-autonome/RESULTATS.md).
+
+## Installation du serveur d'anonymisation Ubuntu (facultatif)
+
+Le serveur n'est pas obligatoire : sans lui, l'extension fonctionne avec le **Moteur local**, sur le poste. Il sert au
+cabinet qui veut une détection plus fine (spaCy) et une table de correspondance commune à plusieurs postes.
+
+**Prérequis** : un ordinateur ou une machine virtuelle sous **Ubuntu** (22.04 ou 24.04) sur le réseau du cabinet,
+avec un compte autorisé à utiliser `sudo`.
+
+1. Téléchargez [`paquets/anonymiseur-serveur-1.3.0.tar.gz`](paquets/).
+2. Depuis PowerShell, sur le poste Windows, dans le dossier où se trouve l'archive (remplacez `utilisateur` et
+   l'adresse du serveur) :
+   ```
+   scp anonymiseur-serveur-1.3.0.tar.gz utilisateur@192.168.1.50:
+   ssh -t utilisateur@192.168.1.50 "tar xzf anonymiseur-serveur-1.3.0.tar.gz && sudo bash anonymiseur-serveur-1.3.0/install.sh"
+   ```
+   Le mot de passe Ubuntu est demandé ; le script installe tout (Python, spaCy et son modèle français, OCR des PDF
+   scannés) et démarre le service automatiquement.
+3. Notez la **clé d'API** affichée à la fin. Pour la retrouver plus tard, sur le serveur :
+   `sudo grep ANON_API_KEY /etc/anonymiseur/anonymiseur.env`
+4. Dans les réglages de l'extension (Claude Desktop → Paramètres → Extensions → Anonymiseur → Configurer) :
+   **Adresse du serveur** `http://192.168.1.50:8765` (l'adresse de votre serveur), **Clé d'API**, et **Moteur local**
+   décoché. Pour Vibe et le navigateur : mêmes valeurs dans la fenêtre de `reglages-vibe.cmd`.
+5. Nouvelle conversation : « Vérifie l'anonymiseur » → « serveur joignable » et « Clé d'API : acceptée ».
+
+Si un pare-feu est actif sur le serveur, ouvrez le port **8765** au réseau local, et à lui seul.
+
+**Mise à jour d'un serveur existant** : les deux mêmes commandes avec la nouvelle archive. `install.sh` conserve la clé
+d'API, la clé de chiffrement, les réglages et la table de correspondance (copie de sécurité faite avant la mise à jour).
+Détails : [`serveur-ubuntu/LISEZMOI.md`](serveur-ubuntu/LISEZMOI.md).
 
 ---
 ## Dépannage
