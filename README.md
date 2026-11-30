@@ -135,10 +135,9 @@ panneau de l'extension, sur votre poste.
 
 **Installation de l'extension dans le navigateur (Windows)**
 
-## 📦 [Télécharger l'extension pour un navigateur Chrome](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip) 
+## 📦 [Télécharger l'extension pour un navigateur Chrome](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip](https://chromewebstore.google.com/detail/anonymiseur-cabinet-pour/jaedcbmaoaibfaepfdbilbahlfldhahj?authuser=0&hl=fr) 
 
-*L'ajout de l'extension dans le PlayStore de Google est en cours)*
-
+**Installation manuelle :**
 1. Téléchargez [`paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip`](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip)
    et décompressez-le. Installez **Node.js** (version LTS, [nodejs.org](https://nodejs.org)) si ce n'est pas déjà fait.
 2. Double-cliquez sur **`vibe\installer-pour-navigateur.cmd`** : l'Anonymiseur tourne désormais sur le poste et démarre
