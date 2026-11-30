@@ -135,7 +135,7 @@ panneau de l'extension, sur votre poste.
 
 **Installation de l'extension dans le navigateur (Windows)**
 
-## 📦 [Télécharger l'extension pour un navigateur Chrome](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip](https://chromewebstore.google.com/detail/anonymiseur-cabinet-pour/jaedcbmaoaibfaepfdbilbahlfldhahj?authuser=0&hl=fr) 
+## 📦 [Télécharger l'extension pour un navigateur Chrome](https://chromewebstore.google.com/detail/anonymiseur-cabinet-pour/jaedcbmaoaibfaepfdbilbahlfldhahj?authuser=0&hl=fr)
 
 **Installation manuelle :**
 1. Téléchargez [`paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip`](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip)
