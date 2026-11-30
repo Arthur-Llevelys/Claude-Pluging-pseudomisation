@@ -1,9 +1,9 @@
 # AxiorHub : Extension de pseudonymisation dans Claude Desktop
 **Créée par Timo Rainio Avocat** · Logiciel libre sous licence [GNU AGPL v3 ou ultérieure](LICENSE) · Windows, macOS, Linux
 
-## 📦 [Télécharger l'extension pour Claude Desktop](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-cabinet-1.12.0.mcpb)
+## 📦 [Télécharger l'extension pour Claude Desktop](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-cabinet-1.13.0.mcpb)
 
-*Nouveau : Version pour Mistral Vibe Desktop : [anonymiseur-vibe-et-navigateur-1.12.0.zip](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.12.0.zip) (voir « Nouveau dans la 1.9 »)*
+*Nouveau : Version pour Mistral Vibe Desktop : [anonymiseur-vibe-1.13.0.zip](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-1.13.0.zip) (voir « Nouveau dans la 1.9 »)*
 
 ### Extension pour Claude Desktop qui permet de travailler avec Claude sur des dossiers clients sans que les données personnelles quittent votre poste. 
 
@@ -35,15 +35,15 @@ Courrier enregistré avec les données restituées : « Madame Hélène Vasseur�
 > - **Pour lire la réponse avec les vrais noms :** copiez-la, puis **Ctrl + Alt + Maj + R** : elle s'affiche en clair
 >   dans une fenêtre locale et dans le presse-papiers. Pour un courrier ou un acte, demandez à Claude de l'enregistrer :
 >   le fichier Word est écrit en clair dans le dossier de l'affaire.
-> - **Sur claude.ai ou ChatGPT dans le navigateur :** utilisez l'extension Chrome / Edge (version 1.11), qui protège de
->   la même façon le collage et l'envoi.
+> - **Sur claude.ai ou ChatGPT dans le navigateur :** utilisez l'extension Chrome / Edge, qui protège de la même façon le
+>   collage et l'envoi, avec un aperçu avant collage ; depuis la 1.13, elle fonctionne seule, sans rien installer d'autre.
 
 ---
 ## Installation de l'extension dans Claude Desktop (Windows)
 
 1. **[Claude Desktop](https://claude.com/fr/download)** installé et connecté. (un abonnement est nécessaire).
 
-2. **Téléchargez** [`paquets/anonymiseur-cabinet-1.12.0.mcpb`](paquets/) puis, **dans Claude Desktop** : Paramètres (`Ctrl` + `,`)
+2. **Téléchargez** [`paquets/anonymiseur-cabinet-1.13.0.mcpb`](paquets/) puis, **dans Claude Desktop** : Paramètres (`Ctrl` + `,`)
    → **Extensions** → glissez le fichier dans la fenêtre et validez l'installation.
 
 3. **Dans les réglages de l'extension :**
@@ -116,6 +116,29 @@ Un journal local trace chaque opération **sans aucune donnée en clair**.
 données réelles. Le texte ré-identifié est écrit sur votre poste ou dans le presse-papiers, jamais dans la conversation.
 
 ---
+## Nouveau dans la 1.13.0 : extension de navigateur autonome, avec aperçu avant collage
+
+- **Rien d'autre à installer** : l'extension Chrome / Edge contient désormais son propre moteur de détection (les
+  mêmes règles que l'extension Claude) et un **modèle de reconnaissance des noms en français** (CamemBERT-NER, environ
+  110 Mo), exécutés dans le navigateur, **hors ligne**. Plus de fichier `.cmd`, plus d'appairage, plus besoin de garder
+  Claude Desktop ouvert.
+- **Aperçu avant collage** : le texte collé s'affiche d'abord dans une fenêtre de l'extension, chaque donnée repérée
+  surlignée (personnes, sociétés, adresses, numéros…).
+  - Un clic sur une donnée la laisse en clair.
+  - Un nom oublié se sélectionne, puis **« Masquer la sélection »**.
+  - **« Insérer le texte pseudonymisé »** le place dans la zone de saisie ; **Échap** annule.
+
+  Cette fenêtre appartient à l'extension : le site ne peut pas la lire. Réglage dans les options : aperçu « si des
+  données sont repérées » (par défaut), « toujours » ou « jamais ».
+- **Table de correspondance chiffrée dans le navigateur** (AES-256, clé non exportable), avec un bouton pour l'effacer
+  dans les options.
+- Le mode **« Anonymiseur du poste »** reste disponible dans les options : il partage la table de Claude Desktop et de
+  Mistral Vibe, ou utilise le serveur du cabinet. Une extension déjà appairée garde ce mode.
+- **Mesure sur un jeu d'essai fictif** (45 noms de personnes et de sociétés) : 27 masqués avec les règles seules, 44
+  avec le modèle.
+- **Rapidité** : un courriel est traité en moins d'une seconde, une dizaine de pages en quelques secondes. Le
+  chargement du modèle prend environ une seconde à l'ouverture du site.
+
 ## Nouveau dans la 1.12.0 : extension de navigateur plus simple, interrupteur et historique
 
 - **Plus rien à installer pour les utilisateurs de Claude Desktop** : tant que Claude Desktop est ouvert avec
@@ -146,21 +169,23 @@ texte en clair ne part chez un prestataire.
 Les vrais noms ne sont volontairement **pas** remis dans la page du site, qui pourrait les lire : ils restent dans le
 panneau de l'extension, sur votre poste.
 
-**Installation de l'extension dans le navigateur (Windows)**
+**Installation de l'extension dans le navigateur**
 
 ## 📦 [Télécharger l'extension pour un navigateur Chrome](https://chromewebstore.google.com/detail/anonymiseur-cabinet-pour/jaedcbmaoaibfaepfdbilbahlfldhahj?authuser=0&hl=fr)
 
-**Installation manuelle :**
-1. Téléchargez [`paquets/anonymiseur-vibe-et-navigateur-1.12.0.zip`](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.12.0.zip)
-   et décompressez-le. Installez **Node.js** (version LTS, [nodejs.org](https://nodejs.org)) si ce n'est pas déjà fait.
-2. Double-cliquez sur **`vibe\installer-pour-navigateur.cmd`** : l'Anonymiseur tourne désormais sur le poste et démarre
-   avec Windows (inutile si vous avez déjà installé la version Vibe).
-3. Ouvrez `chrome://extensions` (ou `edge://extensions`), activez le **Mode développeur**, cliquez sur **« Charger
-   l'extension non empaquetée »** et choisissez le dossier **`navigateur`** de l'archive.
-4. Dans les régales de l'extention, cliquez sur **Détails → Options de l'extension → Appairer** : une fenêtre Windows s'ouvre,
-   vérifiez que le code est le même, répondez **Oui**. Seule cette extension, autorisée par vous, peut ensuite utiliser l'Anonymiseur ;
-   aucune page Web ne le peut.
-6. Actualisez vos onglets claude.ai / chatgpt.com.
+Installez-la depuis le Chrome Web Store, puis actualisez vos onglets claude.ai / chatgpt.com : c'est tout. Depuis la
+1.13, rien d'autre n'est à installer.
+
+**Installation manuelle (Chrome ou Edge) :**
+1. Téléchargez ce dépôt (bouton vert **Code → Download ZIP**) et décompressez-le.
+2. Ouvrez `chrome://extensions` (ou `edge://extensions`), activez le **Mode développeur**, cliquez sur **« Charger
+   l'extension non empaquetée »** et choisissez le dossier **`navigateur`**.
+3. Actualisez vos onglets claude.ai / chatgpt.com.
+
+**Partager la table de Claude Desktop ou de Vibe (facultatif)** : options de l'extension → **« Anonymiseur du poste »**
+→ **Appairer** : une fenêtre Windows s'ouvre, vérifiez que le code est le même, répondez **Oui**. Il faut alors Claude
+Desktop (extension Anonymiseur 1.12 ou plus) ouvert, ou le service installé par `vibe\installer-pour-navigateur.cmd`
+de l'archive Vibe. Seule cette extension, autorisée par vous, peut ensuite utiliser l'Anonymiseur ; aucune page Web ne le peut.
 
 Limites : les sites changent régulièrement leur page ; si un geste n'est plus protégé, une mise à jour de l'extension
 sera nécessaire. Ce que vous tapez reste visible du site **avant** l'envoi (brouillon). Relisez toujours avant d'envoyer.
@@ -185,7 +210,7 @@ même détection, les mêmes tables de correspondance et les mêmes marqueurs qu
 **Installation de l'extension spécifiquement pour Mistral Vibe Desktop (Windows)**
 
 1. Installez **Node.js** (version LTS, [nodejs.org](https://nodejs.org)) : Vibe ne le fournit pas, contrairement à Claude Desktop.
-2. Téléchargez [`paquets/anonymiseur-vibe-et-navigateur-1.12.0.zip`](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.12.0.zip),
+2. Téléchargez [`paquets/anonymiseur-vibe-1.13.0.zip`](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-1.13.0.zip),
    décompressez-le, puis double-cliquez sur **`vibe\installer-pour-vibe.cmd`**.
 3. Une fenêtre s'ouvre : adresse du serveur et **clé d'API** (ou « Moteur local »), dossier racine des affaires, case
    **« Verrouiller le dossier racine pour Vibe »** (laissez-la cochée). Si l'extension est déjà installée dans Claude
@@ -357,7 +382,7 @@ L'extension parle MCP, un protocole ouvert que d'autres assistants commencent à
 | Assistant | Possible ? | Ce qu'il faudrait |
 |---|---|---|
 | **Mistral Vibe Desktop** (mode Code, sessions locales) | **Oui, depuis la 1.9** | Installateur `vibe/installer-pour-vibe.cmd` : extension en tâche de fond et dossier verrouillé (voir « Nouveau dans la 1.9 ») |
-| **ChatGPT** (chatgpt.com) et **claude.ai** dans le navigateur | **Oui, depuis la 1.11.0** | Extension Chrome / Edge (voir « Nouveau dans la 1.11.0 ») ; l'application ChatGPT de bureau n'est pas couverte |
+| **ChatGPT** (chatgpt.com) et **claude.ai** dans le navigateur | **Oui, depuis la 1.11.0** (sans rien installer d'autre depuis la 1.13.0) | Extension Chrome / Edge (voir « Nouveau dans la 1.13.0 » et « 1.11.0 ») ; l'application ChatGPT de bureau n'est pas couverte |
 
 En attendant, les gestes **Ctrl + Alt + Maj + V** (coller pseudonymisé), **Ctrl + Alt + Maj + R** (remettre les vrais noms)
 et **Envoyer vers → « Anonymiseur - copie pseudonymisée »** fonctionnent dans n'importe quelle fenêtre, y compris

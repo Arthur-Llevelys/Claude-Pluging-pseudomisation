@@ -99,8 +99,12 @@ async function etat() {
   const r = await envoyer({ type: "etat" });
   const e = $("etat");
   e.classList.toggle("erreur", !!r.erreur);
-  e.textContent = r.erreur ? r.erreur
-    : `Anonymiseur ${r.version} connecté — ${r.dossier ? `dossier courant : « ${r.dossier} »` : "aucun dossier courant (référence par défaut)"}.`;
+  if (r.erreur) e.textContent = r.erreur;
+  else if (r.mode === "integre") {
+    const m = r.modele || {};
+    e.textContent = `Moteur intégré à l'extension — modèle de noms : ${m.statut || "?"}${m.statut === "indisponible" ? " (règles seules)" : ""}.`;
+    e.classList.toggle("erreur", m.statut === "indisponible");
+  } else e.textContent = `Anonymiseur du poste ${r.version} connecté — ${r.dossier ? `dossier courant : « ${r.dossier} »` : "aucun dossier courant (référence par défaut)"}.`;
 }
 
 chrome.storage.onChanged.addListener((ch, zone) => {

@@ -104,7 +104,7 @@ function chargerReglagesFichier(fichier) {
 }
 chargerReglagesFichier(process.env.ANON_REGLAGES || "");
 
-const VERSION = "1.12.0";
+const VERSION = "1.13.0";
 const MODE_HTTP = process.argv.includes("--http");
 const SERVEUR = (process.env.ANON_SERVEUR || "http://127.0.0.1:8765").replace(/\/+$/, "");
 const CLE = process.env.ANON_CLE || "";
@@ -369,11 +369,13 @@ async function parcourir(dir, recursif, profondeur = 0, acc = { fichiers: [], ig
   return acc;
 }
 
-async function anonymiserTexte(texte, dossier) {
+async function anonymiserTexte(texte, dossier, termes = null) {
+  const options = { consigne: false };
+  if (termes && termes.length) options.termes = termes; // données à masquer en plus (aperçu de l'extension de navigateur)
   const rep = await appelApi("/api/anonymiser", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ texte, dossier, options: { consigne: false }, inclure_valeurs: false }),
+    body: JSON.stringify({ texte, dossier, options, inclure_valeurs: false }),
   });
   return rep.json();
 }
@@ -3463,7 +3465,8 @@ async function requeteNavigateur(req, res, json) {
     if (!texte.trim()) return json(res, 400, { erreur: "texte vide" });
     if (texte.length > 1000000) return json(res, 413, { erreur: "texte trop long" });
     if (chemin === "/navigateur/pseudonymiser") {
-      const r = await anonymiserTexte(texte, dossier);
+      const termes = (Array.isArray(corps.termes) ? corps.termes : []).filter(t => typeof t === "string" && t.trim() && t.length <= 300).slice(0, 200);
+      const r = await anonymiserTexte(texte, dossier, termes);
       toucher(c);
       journaliser("navigateur_pseudonymiser", { ref: dossier, site: String(corps.site || "").slice(0, 30), caracteres: texte.length,
         remplacements: r.nb_remplacements, entites: compteTypes(r.entites) });

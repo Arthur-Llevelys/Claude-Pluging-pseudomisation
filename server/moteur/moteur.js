@@ -400,7 +400,10 @@ class Moteur {
       avertissements.push("Reconnaissance des noms par le modèle local (Ollama) inactive : seules les règles ont été appliquées. " +
         "Relisez particulièrement les noms de personnes et de sociétés.");
     }
-    return { dossier, texte: sortie, entites, statistiques, nb_remplacements: retenus.length, avertissements };
+    const r = { dossier, texte: sortie, entites, statistiques, nb_remplacements: retenus.length, avertissements };
+    // Positions des données masquées dans le texte d'origine (aperçu de l'extension de navigateur)
+    if (options.positions) r.segments = retenus.map((sp, i) => ({ debut: sp.start, fin: sp.end, marqueur: attribution.get(i), type: sp.type }));
+    return r;
   }
 
   /** Corrections d'un dossier : fusionner, exclure, reinclure, ajouter (même comportement que le serveur 1.2.0). */

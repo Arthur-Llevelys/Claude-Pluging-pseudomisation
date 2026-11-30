@@ -1,6 +1,7 @@
 // AxiorHub Pseudonymisation Claude - Créée par Timo Rainio Avocat (GNU AGPL v3 ou ultérieure)
 // Script de page pour claude.ai et chatgpt.com :
-//  - collage (Ctrl+V, clic droit) dans la zone de saisie : le texte est pseudonymisé par l'Anonymiseur local avant d'entrer ;
+//  - collage (Ctrl+V, clic droit) dans la zone de saisie : le texte est pseudonymisé avant d'entrer ; s'il contient des
+//    données, un aperçu (cadre de l'extension, illisible par le site) montre ce qui sera masqué avant l'insertion ;
 //  - envoi (Entrée, bouton d'envoi) : ce qui a été tapé est pseudonymisé avant de partir ;
 //  - fichiers joints (glisser, coller, trombone) : bloqués, sauf les copies « (pseudonymisé) » créées par l'Anonymiseur ;
 //  - réponses de l'IA : transmises au panneau de l'extension, qui les affiche avec les vrais noms. Les vrais noms ne sont
@@ -93,11 +94,50 @@
     }
     if (!z || !texte) return;
     bloquer(e);
+    if (texte.length > 1500) avertir("analyse du texte collé en cours…");
     const r = await envoyer({ type: "pseudonymiser", texte, site: SITE, action: "collage" });
+    if (bulle) bulle.style.display = "none";
     if (r.erreur) return avertir("collage annulé — " + r.erreur, true);
+    if (r.apercu) return ouvrirApercu(r.apercu, z);
     inserer(z, r.texte);
     if (r.remplacements) avertir(`${r.remplacements} donnée(s) masquée(s) avant collage.`);
   }, true);
+
+  // --- Aperçu : cadre de l'extension posé sur la page (son contenu n'est pas lisible par le site) -------------------
+  const apercus = new Map();
+  function ouvrirApercu(id, z) {
+    fermerApercu();
+    const hoteA = document.createElement("div");
+    const ombre = hoteA.attachShadow({ mode: "closed" });
+    const fond = document.createElement("div");
+    fond.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center";
+    const cadre = document.createElement("iframe");
+    cadre.src = chrome.runtime.getURL("apercu.html") + "#" + id;
+    cadre.style.cssText = "width:min(820px,94vw);height:min(640px,88vh);border:0;border-radius:12px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.35)";
+    cadre.allow = "clipboard-write";
+    fond.appendChild(cadre);
+    ombre.appendChild(fond);
+    document.documentElement.appendChild(hoteA);
+    apercus.set(id, { z, hote: hoteA });
+  }
+  function fermerApercu(id = null) {
+    for (const [k, a] of apercus) {
+      if (id !== null && k !== id) continue;
+      a.hote.remove();
+      apercus.delete(k);
+    }
+  }
+  chrome.runtime.onMessage.addListener((msg, expediteur) => {
+    if (expediteur.id !== chrome.runtime.id || expediteur.tab || !msg || !apercus.has(msg.id)) return;
+    const { z } = apercus.get(msg.id);
+    fermerApercu(msg.id);
+    if (msg.type === "apercu-inserer") {
+      inserer(z, String(msg.texte || ""));
+      avertir(msg.remplacements ? `${msg.remplacements} donnée(s) masquée(s) avant collage.` : "texte collé sans masquage (tout a été décoché).", !msg.remplacements);
+    } else if (msg.type === "apercu-fermer") {
+      avertir("collage annulé.");
+    }
+  });
 
   // --- Glisser-déposer et trombone : fichiers bloqués sauf copies pseudonymisées ------------------------------------
   window.addEventListener("drop", e => {
@@ -177,4 +217,6 @@
   const observateur = new MutationObserver(() => { clearTimeout(attente); attente = setTimeout(examinerReponses, 2000); });
   const demarrer = () => observateur.observe(document.body, { childList: true, subtree: true, characterData: true });
   if (document.body) demarrer(); else document.addEventListener("DOMContentLoaded", demarrer);
+  // Le modèle de reconnaissance des noms se charge dès l'ouverture du site, pour que le premier collage soit rapide
+  setTimeout(() => { if (actif) envoyer({ type: "precharger" }); }, 1000);
 })();

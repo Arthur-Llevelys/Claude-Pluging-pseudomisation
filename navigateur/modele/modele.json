@@ -1,0 +1,9 @@
+{
+  "nom": "Xenova/camembert-ner",
+  "parties": [
+    "model_quantized.onnx.partie1",
+    "model_quantized.onnx.partie2"
+  ],
+  "taille": 111284131,
+  "sha256": "43507a27e7e5500b5e197c8c7de803bc94bcc29ce156fcbb19bda18ed322960d"
+}

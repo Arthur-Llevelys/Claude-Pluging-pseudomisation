@@ -2,30 +2,59 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Anonymiseur : appairage</title>
+<title>Anonymiseur : réglages</title>
 <style>
-  body { font: 15px/1.55 system-ui, sans-serif; max-width: 640px; margin: 30px auto; padding: 0 16px; color: #1d1d1b; }
+  body { font: 15px/1.55 system-ui, sans-serif; max-width: 680px; margin: 30px auto; padding: 0 16px; color: #1d1d1b; }
   h1 { font-size: 20px; }
+  h2 { font-size: 16px; margin-top: 26px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+  .choix { display: block; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px; margin: 8px 0; cursor: pointer; }
+  .choix small { display: block; color: #666; margin-left: 24px; }
   .code { font-size: 32px; letter-spacing: 6px; font-weight: 600; color: #1f5132; margin: 10px 0; }
-  button { font: inherit; padding: 8px 16px; border-radius: 6px; border: 0; background: #1f5132; color: #fff; cursor: pointer; }
-  input { font: inherit; width: 90px; padding: 4px 6px; }
+  button { font: inherit; padding: 7px 15px; border-radius: 6px; border: 0; background: #1f5132; color: #fff; cursor: pointer; }
+  button.secondaire { background: #fff; color: #b3261e; border: 1px solid #b3261e; }
+  input[type=number] { font: inherit; width: 90px; padding: 4px 6px; }
   .ok { color: #1f5132; font-weight: 600; } .ko { color: #b3261e; font-weight: 600; }
   small { color: #666; }
+  .cache { display: none; }
+  #etat { font-size: 13px; color: #444; }
 </style>
 </head>
 <body>
 <h1>🛡 Anonymiseur (cabinet) pour claude.ai et ChatGPT</h1>
-<p>Cette extension utilise l'Anonymiseur installé sur ce poste. Le plus simple : gardez <b>Claude Desktop</b> ouvert avec
-l'extension Anonymiseur (version 1.12 ou plus) — rien d'autre à installer. Sans Claude Desktop : lancez une fois
-<code>installer-pour-navigateur.cmd</code> (l'Anonymiseur démarrera ensuite avec Windows).</p>
-<p><label>Port de l'Anonymiseur local : <input id="port" type="number" min="1024" max="65535" value="8790"></label>
-<small>(8790 sauf réglage contraire)</small></p>
-<p>1. Cliquez sur <b>Appairer</b>. 2. Une fenêtre s'ouvre sur votre bureau Windows : vérifiez que le code est le même
-qu'ici, puis répondez <b>Oui</b>.</p>
-<button id="appairer">Appairer</button>
-<div class="code" id="code"></div>
-<p id="resultat"></p>
-<p><small>AxiorHub Pseudonymisation Claude - Créée par Timo Rainio Avocat — logiciel libre (GNU AGPL v3 ou ultérieure).</small></p>
+<p id="etat">…</p>
+
+<h2>Moteur de détection</h2>
+<label class="choix"><input type="radio" name="mode" value="integre"> <b>Intégré à l'extension</b> (recommandé : rien à installer)
+  <small>Règles + modèle de reconnaissance des noms (CamemBERT) exécutés dans le navigateur, hors ligne. Table de
+  correspondance chiffrée dans le navigateur.</small></label>
+<label class="choix"><input type="radio" name="mode" value="poste"> <b>Anonymiseur du poste</b> (Claude Desktop ou serveur du cabinet)
+  <small>Même table de correspondance que Claude Desktop et Mistral Vibe ; détection du serveur du cabinet s'il est
+  configuré. Nécessite Claude Desktop ouvert avec l'extension Anonymiseur 1.12 ou plus, et un appairage.</small></label>
+
+<div id="bloc-poste" class="cache">
+  <p><label>Port de l'Anonymiseur local : <input id="port" type="number" min="1024" max="65535" value="8790"></label>
+  <small>(8790 sauf réglage contraire)</small></p>
+  <p>1. Cliquez sur <b>Appairer</b>. 2. Une fenêtre s'ouvre sur votre bureau Windows : vérifiez que le code est le même
+  qu'ici, puis répondez <b>Oui</b>.</p>
+  <button id="appairer">Appairer</button>
+  <div class="code" id="code"></div>
+  <p id="resultat"></p>
+</div>
+<div id="bloc-integre" class="cache">
+  <p><button class="secondaire" id="effacer">Effacer la table de correspondance</button><br>
+  <small>Après effacement, les marqueurs des conversations précédentes ne pourront plus être remplacés par les vrais noms.</small></p>
+  <p id="resultat-effacer"></p>
+</div>
+
+<h2>Aperçu avant collage</h2>
+<label class="choix"><input type="radio" name="apercu" value="detection"> <b>Si des données sont repérées</b> (recommandé)
+  <small>Le texte collé s'affiche d'abord avec les données surlignées ; vous validez, laissez en clair ou masquez un nom oublié.</small></label>
+<label class="choix"><input type="radio" name="apercu" value="toujours"> <b>Toujours</b></label>
+<label class="choix"><input type="radio" name="apercu" value="jamais"> <b>Jamais</b>
+  <small>Le texte est inséré directement, déjà pseudonymisé.</small></label>
+
+<p><small>AxiorHub Pseudonymisation Claude - Créée par Timo Rainio Avocat — logiciel libre (GNU AGPL v3 ou ultérieure).
+Modèle CamemBERT-NER (licence MIT), transformers.js (Apache 2.0), onnxruntime (MIT).</small></p>
 <script src="options.js"></script>
 </body>
 </html>

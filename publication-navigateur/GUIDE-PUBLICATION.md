@@ -4,13 +4,32 @@ Tout ce qu'il faut copier-coller est dans ce document, dans l'ordre où les maga
 
 **Fichiers à déposer** (dossier `publication-navigateur`) :
 
-- `anonymiseur-navigateur-1.12.0.zip` : l'extension (à déposer telle quelle, sans la décompresser) ;
-- `captures/capture-1-panneau.png`, `captures/capture-2-appairage.png` (1280 × 800) ;
+- `anonymiseur-navigateur-1.13.0.zip` : l'extension (à déposer telle quelle, sans la décompresser) ;
+- `captures/capture-1-panneau.png`, `captures/capture-2-appairage.png`, `captures/capture-3-apercu.png` (1280 × 800) ;
 - `captures/vignette-440x280.png` (petite vignette promotionnelle) ;
 - l'icône `icone-128.png` (dans le dossier `navigateur`).
 
 **Politique de confidentialité** (adresse à indiquer) :
 <https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/blob/main/publication-navigateur/CONFIDENTIALITE.md>
+
+---
+
+## Mise à jour de la fiche vers la 1.13.0 (extension déjà publiée)
+
+1. <https://chrome.google.com/webstore/devconsole> → votre extension → **Package** (Paquet) → **Upload new package**
+   (Importer un nouveau paquet) → `anonymiseur-navigateur-1.13.0.zip` (84 Mo : le modèle de reconnaissance des noms
+   est inclus, l'envoi peut prendre une minute).
+2. **Fiche** : remplacez la description par celle de la section A.3 ci-dessous, et ajoutez la capture
+   `captures/capture-3-apercu.png` (placez-la en premier).
+3. **Pratiques de confidentialité** : une nouvelle autorisation, `offscreen`, doit être justifiée (texte dans le
+   tableau de la section A.4). « Code distant » : toujours **Non** (le modèle et les bibliothèques sont dans le paquet).
+4. **Notes pour l'examen** (Test instructions), à remplacer par :
+
+```
+No account or other software needed: the default engine (rules + bundled CamemBERT NER model, WebAssembly) runs fully in the extension, offline. On claude.ai or chatgpt.com, paste "Le contrat est signé entre Grégoire Aubertin et la société Altenor SARL.": a preview opens with names highlighted; click "Insérer le texte pseudonymisé" → [PERSONNE_1], [SOCIETE_1]. Full steps: https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/blob/main/publication-navigateur/REVIEW.md
+```
+
+5. **Envoyer pour examen**. La politique de confidentialité en ligne est déjà à jour (même adresse).
 
 ---
 
@@ -28,7 +47,7 @@ Tout ce qu'il faut copier-coller est dans ce document, dans l'ordre où les maga
 
 ### 2. Déposer l'extension
 
-**Nouvel élément** → choisissez `anonymiseur-navigateur-1.12.0.zip`.
+**Nouvel élément** → choisissez `anonymiseur-navigateur-1.13.0.zip`.
 
 ### 3. Onglet « Fiche Play Store » (Store listing)
 
@@ -37,19 +56,18 @@ Tout ce qu'il faut copier-coller est dans ce document, dans l'ordre où les maga
 **Description** (à copier) :
 
 ```
-Travaillez avec claude.ai et ChatGPT sur des dossiers confidentiels sans que les données identifiantes quittent votre poste.
+Travaillez avec claude.ai et ChatGPT sur des dossiers confidentiels sans que les données identifiantes quittent votre poste. Rien à installer d'autre que l'extension.
 
-Conçue pour les avocats et les professions tenues au secret, cette extension s'appuie sur l'Anonymiseur (cabinet), logiciel libre installé sur votre ordinateur :
+Conçue pour les avocats et les professions tenues au secret :
 
-• Collage protégé : le texte que vous collez dans claude.ai ou chatgpt.com est pseudonymisé sur votre poste (noms, sociétés, adresses, SIRET, IBAN, NIR, e-mails, téléphones… remplacés par [PERSONNE_1], [SOCIETE_1]…) avant d'entrer dans la zone de saisie.
+• Détection sur votre ordinateur : règles et modèle de reconnaissance des noms en français (CamemBERT) intégrés à l'extension, exécutés dans le navigateur, hors ligne. Noms, sociétés, adresses, SIRET, IBAN, NIR, e-mails, téléphones… sont remplacés par [PERSONNE_1], [SOCIETE_1]…
+• Aperçu avant collage : le texte collé s'affiche d'abord avec les données surlignées ; un clic en laisse une en clair, un nom oublié se masque en le sélectionnant. Le site ne peut pas lire cette fenêtre.
 • Envoi protégé : ce que vous tapez directement est pseudonymisé juste avant de partir.
 • Fichiers bloqués : seules les copies pseudonymisées créées par l'Anonymiseur peuvent être jointes.
 • Lecture en clair : les réponses s'affichent avec les vrais noms dans un panneau latéral, sur votre poste. Les vraies valeurs ne sont jamais remises dans la page du site.
-• Sécurité par défaut : si l'Anonymiseur local ne répond pas, rien ne part.
+• Table de correspondance chiffrée dans le navigateur ; interrupteur marche / arrêt ; historique en mémoire seulement.
 
-La détection est faite sur votre ordinateur, ou sur le serveur de votre cabinet : aucun texte en clair n'est envoyé à l'auteur de l'extension ni à un prestataire. La table de correspondance reste chiffrée chez vous.
-
-Prérequis : l'Anonymiseur (cabinet) installé sur le poste (Windows), disponible gratuitement sur GitHub : https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation — puis « Appairer » dans les options de l'extension.
+Option : relier l'extension à l'Anonymiseur (cabinet) pour Claude Desktop ou Mistral Vibe (table commune, serveur du cabinet), disponible gratuitement sur GitHub : https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation
 
 Aucun détecteur n'est exhaustif : relisez avant tout envoi. L'extension réduit ce qui est transmis à l'IA (pseudonymisation), elle ne remplace pas votre vigilance.
 
@@ -75,6 +93,7 @@ Pseudonymiser, sur l'ordinateur de l'utilisateur et au moyen de l'Anonymiseur in
 
 | Autorisation | Justification à copier |
 |---|---|
+| `offscreen` | Exécuter le moteur de détection et le modèle de reconnaissance des noms (WebAssembly), livrés avec l'extension, dans une page invisible de l'extension, sans aucune connexion réseau. |
 | `storage` | Conserver le jeton d'appairage avec l'Anonymiseur local et, en mémoire de session uniquement, les dernières réponses affichées dans le panneau. |
 | `sidePanel` | Afficher les réponses avec les vraies valeurs dans un panneau de l'extension, hors de la page du site, afin qu'elles ne soient jamais réinjectées dans le site. |
 | `clipboardRead` | Uniquement lorsque l'utilisateur clique sur « Remettre les vrais noms dans le texte copié » dans le panneau : lire le texte qu'il vient de copier pour l'afficher avec les vraies valeurs. |
@@ -126,7 +145,7 @@ e-mail : transmettez-le-moi, je corrigerai.
 
 1. Allez sur <https://partner.microsoft.com/dashboard/microsoftedge/overview> et inscrivez-vous au programme
    « Microsoft Edge » (compte Microsoft, inscription gratuite pour un particulier).
-2. **Créer une extension** → déposez le même `anonymiseur-navigateur-1.12.0.zip`.
+2. **Créer une extension** → déposez le même `anonymiseur-navigateur-1.13.0.zip`.
 3. **Disponibilité** : publique ou masquée ; marchés : tous ou Europe.
 4. **Propriétés** : catégorie « Productivité » ; URL de confidentialité : l'adresse indiquée en haut de ce guide ;
    site Web et assistance : les mêmes adresses GitHub que pour Chrome.
