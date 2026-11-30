@@ -4,7 +4,7 @@ Tout ce qu'il faut copier-coller est dans ce document, dans l'ordre où les maga
 
 **Fichiers à déposer** (dossier `publication-navigateur`) :
 
-- `anonymiseur-navigateur-1.13.0.zip` : l'extension (à déposer telle quelle, sans la décompresser) ;
+- `anonymiseur-navigateur-1.14.0.zip` : l'extension (à déposer telle quelle, sans la décompresser) ;
 - `captures/capture-1-panneau.png`, `captures/capture-2-appairage.png`, `captures/capture-3-apercu.png` (1280 × 800) ;
 - `captures/vignette-440x280.png` (petite vignette promotionnelle) ;
 - l'icône `icone-128.png` (dans le dossier `navigateur`).
@@ -14,10 +14,10 @@ Tout ce qu'il faut copier-coller est dans ce document, dans l'ordre où les maga
 
 ---
 
-## Mise à jour de la fiche vers la 1.13.0 (extension déjà publiée)
+## Mise à jour de la fiche vers la 1.14.0 (extension déjà publiée)
 
 1. <https://chrome.google.com/webstore/devconsole> → votre extension → **Package** (Paquet) → **Upload new package**
-   (Importer un nouveau paquet) → `anonymiseur-navigateur-1.13.0.zip` (84 Mo : le modèle de reconnaissance des noms
+   (Importer un nouveau paquet) → `anonymiseur-navigateur-1.14.0.zip` (84 Mo : le modèle de reconnaissance des noms
    est inclus, l'envoi peut prendre une minute).
 2. **Fiche** : remplacez la description par celle de la section A.3 ci-dessous, et ajoutez la capture
    `captures/capture-3-apercu.png` (placez-la en premier).
@@ -47,7 +47,7 @@ No account or other software needed: the default engine (rules + bundled CamemBE
 
 ### 2. Déposer l'extension
 
-**Nouvel élément** → choisissez `anonymiseur-navigateur-1.13.0.zip`.
+**Nouvel élément** → choisissez `anonymiseur-navigateur-1.14.0.zip`.
 
 ### 3. Onglet « Fiche Play Store » (Store listing)
 
@@ -145,7 +145,7 @@ e-mail : transmettez-le-moi, je corrigerai.
 
 1. Allez sur <https://partner.microsoft.com/dashboard/microsoftedge/overview> et inscrivez-vous au programme
    « Microsoft Edge » (compte Microsoft, inscription gratuite pour un particulier).
-2. **Créer une extension** → déposez le même `anonymiseur-navigateur-1.13.0.zip`.
+2. **Créer une extension** → déposez le même `anonymiseur-navigateur-1.14.0.zip`.
 3. **Disponibilité** : publique ou masquée ; marchés : tous ou Europe.
 4. **Propriétés** : catégorie « Productivité » ; URL de confidentialité : l'adresse indiquée en haut de ce guide ;
    site Web et assistance : les mêmes adresses GitHub que pour Chrome.

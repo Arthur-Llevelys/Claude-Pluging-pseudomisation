@@ -104,7 +104,7 @@ function chargerReglagesFichier(fichier) {
 }
 chargerReglagesFichier(process.env.ANON_REGLAGES || "");
 
-const VERSION = "1.13.0";
+const VERSION = "1.14.0";
 const MODE_HTTP = process.argv.includes("--http");
 const SERVEUR = (process.env.ANON_SERVEUR || "http://127.0.0.1:8765").replace(/\/+$/, "");
 const CLE = process.env.ANON_CLE || "";
@@ -2911,6 +2911,8 @@ const RACCOURCIS = /^(1|true|oui|yes)$/i.test(valeurConfig(process.env.ANON_RACC
 const actifParDefaut = v => !/^(0|false|non|no)$/i.test(valeurConfig(v || ""));
 const COLLAGE_AUTO = actifParDefaut(process.env.ANON_COLLAGE_AUTO);
 const FENETRE_LECTURE = actifParDefaut(process.env.ANON_FENETRE_LECTURE);
+// 1.14.0 : aperçu avant collage (fenêtre locale) quand le texte copié contient des données à masquer
+const APERCU_COLLAGE = actifParDefaut(process.env.ANON_APERCU_COLLAGE);
 const APPLIS_AUTO = valeurConfig(process.env.ANON_APPLIS_AUTO || "") || "claude;vibe";
 const DOSSIER_ENVOIS = process.env.ANON_ENVOIS || path.join(path.dirname(FICHIER_ETAT), "envois");
 const NOM_RACCOURCI_ENVOI = "Anonymiseur - copie pseudonymisée.lnk";
@@ -2929,6 +2931,8 @@ public class AnonEcouteur : NativeWindow {
   [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h, int id, uint mod, uint vk);
   [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h, int id);
   [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vk);
+  [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+  static IntPtr cible = IntPtr.Zero; // fenêtre (Claude, Vibe…) où coller après l'aperçu
   static NotifyIcon icone;
   static Control ui;
   static IntPtr fenetre;
@@ -2939,6 +2943,7 @@ public class AnonEcouteur : NativeWindow {
   protected override void WndProc(ref Message m) {
     if (m.Msg == 0x0312) {
       int id = m.WParam.ToInt32();
+      if (id == 1 || id == 3) cible = GetForegroundWindow();
       if (id == 1) Console.Out.WriteLine("HOTKEY:COLLER");
       else if (id == 2) Console.Out.WriteLine("HOTKEY:REID");
       else if (id == 3) {
@@ -2988,6 +2993,184 @@ public class AnonEcouteur : NativeWindow {
     zoneLecture.SelectionStart = 0;
     lecture.Show(); lecture.WindowState = FormWindowState.Normal; lecture.Activate();
   }
+  // ---------------------------------------------------------------- aperçu avant collage (1.14.0)
+  // Fenêtre locale : texte copié, données repérées surlignées. Décocher une donnée la laisse en clair ; une sélection
+  // peut être masquée en plus. Réponses à l'extension : APERCU:<id>:OK:<marqueurs décochés> | ANNULER | AJOUTER:<type>:<b64>.
+  static Form apercu;
+  static RichTextBox zoneApercu;
+  static FlowLayoutPanel puces;
+  static Label resume, avertissement;
+  static ComboBox typeAjout;
+  static Button basculeVue;
+  static string apercuId = "", apTitre = "", apOriginal = "";
+  static int[] apDebut = new int[0], apFin = new int[0];
+  static string[] apMarqueur = new string[0], apType = new string[0];
+  static System.Collections.Generic.Dictionary<string, string> apValeurs = new System.Collections.Generic.Dictionary<string, string>();
+  static System.Collections.Generic.HashSet<string> apDecoches = new System.Collections.Generic.HashSet<string>();
+  static bool apVueFinale = false, apRepondu = false;
+  static string B64(string s) { return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(s)); }
+  static string DeB64(string s) { return System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(s)); }
+  static void Repondre(string quoi) { apRepondu = true; Console.Out.WriteLine("APERCU:" + apercuId + ":" + quoi); }
+  static Color CouleurType(string t) {
+    if (t == "PERSONNE") return Color.FromArgb(255, 217, 212);
+    if (t == "SOCIETE") return Color.FromArgb(212, 228, 255);
+    if (t == "ADRESSE") return Color.FromArgb(223, 243, 214);
+    if (t == "AUTRE") return Color.FromArgb(238, 226, 255);
+    return Color.FromArgb(253, 233, 182);
+  }
+  static string TexteFinal() {
+    System.Text.StringBuilder sb = new System.Text.StringBuilder();
+    int pos = 0;
+    for (int i = 0; i < apDebut.Length; i++) {
+      sb.Append(apOriginal.Substring(pos, apDebut[i] - pos));
+      sb.Append(apDecoches.Contains(apMarqueur[i]) ? apOriginal.Substring(apDebut[i], apFin[i] - apDebut[i]) : apMarqueur[i]);
+      pos = apFin[i];
+    }
+    sb.Append(apOriginal.Substring(pos));
+    return sb.ToString();
+  }
+  static void Basculer(string m) {
+    if (!apDecoches.Remove(m)) apDecoches.Add(m);
+    ui.BeginInvoke((MethodInvoker)delegate { RemplirApercu(); });
+  }
+  static Button Bouton(string texte, bool principal) {
+    Button b = new Button(); b.Text = texte; b.AutoSize = true; b.Padding = new Padding(8, 3, 8, 3); b.Margin = new Padding(6, 8, 0, 6);
+    b.FlatStyle = FlatStyle.Flat; b.Font = new Font("Segoe UI", 9.5f);
+    b.FlatAppearance.BorderColor = Color.FromArgb(31, 81, 50);
+    b.BackColor = principal ? Color.FromArgb(31, 81, 50) : Color.White; b.ForeColor = principal ? Color.White : Color.FromArgb(31, 81, 50);
+    return b;
+  }
+  static void ConstruireApercu() {
+    apercu = new Form();
+    apercu.Text = "Anonymiseur : aperçu avant collage"; apercu.Size = new Size(900, 660); apercu.MinimumSize = new Size(640, 420);
+    apercu.StartPosition = FormStartPosition.CenterScreen; apercu.TopMost = true; apercu.ShowIcon = false; apercu.MinimizeBox = false;
+    apercu.KeyPreview = true; apercu.BackColor = Color.White; apercu.Font = new Font("Segoe UI", 9.5f);
+    zoneApercu = new RichTextBox(); zoneApercu.Dock = DockStyle.Fill; zoneApercu.ReadOnly = true; zoneApercu.BackColor = Color.White;
+    zoneApercu.BorderStyle = BorderStyle.None; zoneApercu.Font = new Font("Segoe UI", 11); zoneApercu.DetectUrls = false;
+    zoneApercu.MouseUp += delegate (object s, MouseEventArgs e) {
+      if (apVueFinale || zoneApercu.SelectionLength > 0) return;
+      int idx = zoneApercu.GetCharIndexFromPosition(e.Location);
+      for (int i = 0; i < apDebut.Length; i++) if (idx >= apDebut[i] && idx < apFin[i]) { Basculer(apMarqueur[i]); return; }
+    };
+    Panel marge = new Panel(); marge.Dock = DockStyle.Fill; marge.Padding = new Padding(14, 10, 10, 6); marge.Controls.Add(zoneApercu);
+    FlowLayoutPanel outils = new FlowLayoutPanel(); outils.Dock = DockStyle.Bottom; outils.Height = 44; outils.WrapContents = false;
+    outils.BackColor = Color.FromArgb(250, 250, 247); outils.Padding = new Padding(8, 0, 8, 0);
+    Label invite = new Label(); invite.Text = "Un nom oublié ? Sélectionnez-le dans le texte, puis :"; invite.AutoSize = true; invite.Margin = new Padding(4, 14, 4, 0);
+    typeAjout = new ComboBox(); typeAjout.DropDownStyle = ComboBoxStyle.DropDownList; typeAjout.Width = 100; typeAjout.Margin = new Padding(4, 10, 0, 0);
+    typeAjout.Items.AddRange(new object[] { "Personne", "Société", "Adresse", "Autre" }); typeAjout.SelectedIndex = 0;
+    Button masquer = Bouton("Masquer la sélection", false);
+    masquer.Click += delegate {
+      string sel = apVueFinale ? "" : zoneApercu.SelectedText.Trim();
+      if (sel.Length < 2) { resume.Text = "Sélectionnez d'abord le mot à masquer dans le texte."; return; }
+      string[] types = { "PERSONNE", "SOCIETE", "ADRESSE", "AUTRE" };
+      resume.Text = "Masquage en cours…";
+      Console.Out.WriteLine("APERCU:" + apercuId + ":AJOUTER:" + types[Math.Max(0, typeAjout.SelectedIndex)] + ":" + B64(sel));
+    };
+    basculeVue = Bouton("Voir le texte qui sera collé", false);
+    basculeVue.Click += delegate { apVueFinale = !apVueFinale; RemplirApercu(); };
+    outils.Controls.Add(invite); outils.Controls.Add(typeAjout); outils.Controls.Add(masquer); outils.Controls.Add(basculeVue);
+    FlowLayoutPanel pied = new FlowLayoutPanel(); pied.Dock = DockStyle.Bottom; pied.Height = 50; pied.FlowDirection = FlowDirection.RightToLeft;
+    pied.Padding = new Padding(8, 0, 8, 0); pied.WrapContents = false;
+    Button coller = Bouton("Coller le texte pseudonymisé", true);
+    coller.Click += delegate { Repondre("OK:" + string.Join(",", new System.Collections.Generic.List<string>(apDecoches).ToArray())); apercu.Close(); };
+    Button annuler = Bouton("Annuler (Échap)", false);
+    annuler.Click += delegate { Repondre("ANNULER"); apercu.Close(); };
+    Label note = new Label(); note.Text = "Affiché sur ce poste seulement : l'IA ne reçoit que le texte pseudonymisé. Cliquez sur une donnée pour la laisser en clair.";
+    note.ForeColor = Color.Gray; note.AutoSize = false; note.Width = 470; note.Height = 40; note.Margin = new Padding(0, 6, 12, 0);
+    note.TextAlign = ContentAlignment.MiddleLeft;
+    pied.Controls.Add(coller); pied.Controls.Add(annuler); pied.Controls.Add(note);
+    avertissement = new Label(); avertissement.Dock = DockStyle.Top; avertissement.Height = 26; avertissement.Visible = false;
+    avertissement.BackColor = Color.FromArgb(255, 244, 206); avertissement.ForeColor = Color.FromArgb(92, 68, 0);
+    avertissement.Padding = new Padding(12, 5, 8, 0);
+    puces = new FlowLayoutPanel(); puces.Dock = DockStyle.Top; puces.Height = 86; puces.AutoScroll = true;
+    puces.BackColor = Color.FromArgb(250, 250, 247); puces.Padding = new Padding(10, 6, 10, 4);
+    Panel entete = new Panel(); entete.Dock = DockStyle.Top; entete.Height = 46; entete.BackColor = Color.FromArgb(31, 81, 50);
+    resume = new Label(); resume.Dock = DockStyle.Fill; resume.ForeColor = Color.White; resume.Font = new Font("Segoe UI", 10.5f, FontStyle.Bold);
+    resume.Padding = new Padding(12, 0, 8, 0); resume.TextAlign = ContentAlignment.MiddleLeft;
+    entete.Controls.Add(resume);
+    apercu.Controls.Add(marge); apercu.Controls.Add(outils); apercu.Controls.Add(pied);
+    apercu.Controls.Add(avertissement); apercu.Controls.Add(puces); apercu.Controls.Add(entete);
+    apercu.CancelButton = annuler;
+    apercu.KeyDown += delegate (object s, KeyEventArgs e) { if (e.Control && e.KeyCode == Keys.Enter) { e.Handled = true; coller.PerformClick(); } };
+    apercu.FormClosing += delegate { if (!apRepondu) Repondre("ANNULER"); };
+  }
+  static void RemplirApercu() {
+    if (apercu == null || apercu.IsDisposed) return;
+    // Pastilles : une par marqueur
+    puces.SuspendLayout();
+    puces.Controls.Clear();
+    System.Collections.Generic.List<string> vus = new System.Collections.Generic.List<string>();
+    for (int i = 0; i < apMarqueur.Length; i++) {
+      string m = apMarqueur[i];
+      if (vus.Contains(m)) continue;
+      vus.Add(m);
+      string valeur = apValeurs.ContainsKey(m) ? apValeurs[m] : apOriginal.Substring(apDebut[i], apFin[i] - apDebut[i]);
+      CheckBox c = new CheckBox(); c.AutoSize = true; c.Text = valeur + "  →  " + m; c.Checked = !apDecoches.Contains(m);
+      c.BackColor = apDecoches.Contains(m) ? Color.Gainsboro : CouleurType(apType[i]); c.Margin = new Padding(3);
+      c.Padding = new Padding(4, 1, 6, 1);
+      string mm = m;
+      c.CheckedChanged += delegate { Basculer(mm); };
+      puces.Controls.Add(c);
+    }
+    if (vus.Count == 0) { Label l = new Label(); l.Text = "Aucune donnée repérée dans ce texte."; l.AutoSize = true; puces.Controls.Add(l); }
+    puces.ResumeLayout(true);
+    // Hauteur ajustée aux pastilles (au plus 4 lignes ; au-delà, barre de défilement)
+    int bas = 0;
+    foreach (Control x in puces.Controls) bas = Math.Max(bas, x.Bottom + x.Margin.Bottom);
+    puces.Height = Math.Min(146, Math.Max(40, bas + puces.Padding.Bottom + 2));
+    // Texte : d'origine avec les données surlignées, ou tel qu'il sera collé
+    zoneApercu.SuspendLayout();
+    if (apVueFinale) {
+      zoneApercu.Text = TexteFinal();
+      basculeVue.Text = "Voir les données repérées";
+    } else {
+      zoneApercu.Text = apOriginal;
+      Font barre = new Font(zoneApercu.Font, FontStyle.Strikeout);
+      for (int i = 0; i < apDebut.Length; i++) {
+        zoneApercu.Select(apDebut[i], apFin[i] - apDebut[i]);
+        bool clair = apDecoches.Contains(apMarqueur[i]);
+        zoneApercu.SelectionBackColor = clair ? Color.Gainsboro : CouleurType(apType[i]);
+        if (clair) { zoneApercu.SelectionFont = barre; zoneApercu.SelectionColor = Color.DimGray; }
+      }
+      zoneApercu.Select(0, 0);
+      basculeVue.Text = "Voir le texte qui sera collé";
+    }
+    zoneApercu.ResumeLayout();
+    int gardees = 0;
+    for (int i = 0; i < apMarqueur.Length; i++) if (!apDecoches.Contains(apMarqueur[i])) gardees++;
+    resume.Text = gardees + " donnée(s) masquée(s) sur " + apMarqueur.Length + " repérée(s)" +
+      (apDecoches.Count > 0 ? " — " + apDecoches.Count + " laissée(s) en clair" : "") + (apTitre.Length > 0 ? " — " + apTitre : "");
+  }
+  static void AfficherApercu(string id, string titre, string original, string segments, string valeurs, string avert) {
+    if (apercu == null || apercu.IsDisposed) ConstruireApercu();
+    if (id != apercuId) { apDecoches.Clear(); apVueFinale = false; }
+    apercuId = id; apTitre = titre; apOriginal = original; apRepondu = false;
+    System.Collections.Generic.List<int> d = new System.Collections.Generic.List<int>(), f = new System.Collections.Generic.List<int>();
+    System.Collections.Generic.List<string> mk = new System.Collections.Generic.List<string>(), ty = new System.Collections.Generic.List<string>();
+    foreach (string ligne in segments.Split('\\n')) {
+      string[] p = ligne.Split(';');
+      if (p.Length < 4) continue;
+      int a = int.Parse(p[0]), b = int.Parse(p[1]);
+      if (a < 0 || b <= a || b > original.Length) continue;
+      d.Add(a); f.Add(b); mk.Add(p[2]); ty.Add(p[3]);
+    }
+    apDebut = d.ToArray(); apFin = f.ToArray(); apMarqueur = mk.ToArray(); apType = ty.ToArray();
+    apValeurs.Clear();
+    foreach (string ligne in valeurs.Split('\\n')) {
+      int i = ligne.IndexOf('=');
+      if (i > 0) apValeurs[ligne.Substring(0, i)] = DeB64(ligne.Substring(i + 1));
+    }
+    System.Collections.Generic.List<string> encore = new System.Collections.Generic.List<string>(apDecoches);
+    foreach (string m in encore) if (Array.IndexOf(apMarqueur, m) < 0) apDecoches.Remove(m);
+    avertissement.Text = avert; avertissement.Visible = avert.Length > 0;
+    RemplirApercu();
+    apercu.Show(); apercu.WindowState = FormWindowState.Normal; apercu.Activate();
+  }
+  static void CollerDansCible() {
+    // Retour à la fenêtre où l'utilisateur avait fait Ctrl+V, puis collage
+    if (cible != IntPtr.Zero) { SetForegroundWindow(cible); Thread.Sleep(150); }
+    Coller();
+  }
   static void Coller() {
     // Attendre que l'utilisateur ait relâché Ctrl, Alt, Maj et Windows, sinon Ctrl+V serait déformé
     for (int i = 0; i < 60; i++) {
@@ -3026,6 +3209,17 @@ public class AnonEcouteur : NativeWindow {
       while ((ligne = Console.In.ReadLine()) != null) {
         string l = ligne;
         if (l == "COLLER") ui.BeginInvoke((MethodInvoker)delegate { Coller(); Console.Out.WriteLine("COLLE"); });
+        else if (l == "COLLER_CIBLE") ui.BeginInvoke((MethodInvoker)delegate { CollerDansCible(); Console.Out.WriteLine("COLLE"); });
+        else if (l.StartsWith("APERCU\\t")) {
+          string[] p = l.Split('\\t');
+          if (p.Length >= 7) {
+            string id = p[1], titre = DeB64(p[2]), original = DeB64(p[3]), segs = DeB64(p[4]), vals = DeB64(p[5]), avert = DeB64(p[6]);
+            ui.BeginInvoke((MethodInvoker)delegate {
+              try { AfficherApercu(id, titre, original, segs, vals, avert); }
+              catch (Exception ex) { apercuId = id; Repondre("ERREUR:" + B64(ex.Message)); }
+            });
+          }
+        }
         else if (l.StartsWith("NOTIF\\t")) {
           string[] p = l.Split('\\t');
           string titre = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(p[1]));
@@ -3077,12 +3271,108 @@ function refRaccourci() {
   return { c, dossier: c ? c.ref : nomDossier() };
 }
 
+async function correspondancesDe(r, dossier) {
+  const marqueurs = [...new Set((r.entites || []).map(e => e.marqueur).filter(Boolean))].slice(0, 200);
+  if (!marqueurs.length) return [];
+  try {
+    const ri = await (await appelApi("/api/reidentifier", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ texte: marqueurs.join("\n"), dossier }) })).json();
+    const valeurs = String(ri.texte || "").split("\n");
+    const types = new Map((r.entites || []).map(e => [e.marqueur, e.type]));
+    return marqueurs.map((m, i) => ({ marqueur: m, type: types.get(m) || "", valeur: valeurs[i] || "" }));
+  } catch { return []; }
+}
+
+// ------------------------------------------------------------------ aperçu avant collage (1.14.0)
+// Le texte copié s'affiche dans une fenêtre locale (écouteur Windows), données surlignées ; l'utilisateur décoche ce qui
+// doit rester en clair, masque un nom oublié, puis colle. Rien de tout cela ne passe par l'IA ni par un outil.
+const { segmentsMasques, texteFinal } = require("./moteur/apercu");
+let apercuEnCours = null;
+let fileApercu = Promise.resolve();
+
+async function preparerApercu(original, dossier, termes) {
+  const r = await anonymiserTexte(original, dossier, termes);
+  const correspondances = await correspondancesDe(r, dossier);
+  const valeurs = {};
+  for (const x of correspondances) valeurs[x.marqueur] = x.valeur;
+  const types = new Map((r.entites || []).map(e => [e.marqueur, e.type]));
+  const segs = segmentsMasques(original, String(r.texte || ""), valeurs);
+  return { r, correspondances, segments: segs && segs.map(s => Object.assign(s, { type: types.get(s.marqueur) || "" })) };
+}
+
+function envoyerApercu() {
+  const a = apercuEnCours;
+  if (!a) return;
+  const b64 = t => Buffer.from(String(t), "utf8").toString("base64");
+  const segs = a.segments.map(s => `${s.debut};${s.fin};${s.marqueur};${s.type}`).join("\n");
+  const vals = a.correspondances.filter(x => x.valeur).map(x => `${x.marqueur}=${b64(x.valeur)}`).join("\n");
+  const titre = a.c ? `dossier « ${a.c.libelle || a.c.ref} »` : "aucun dossier courant : référence par défaut";
+  const avert = a.avertissements.length ? "Reconnaissance des noms inactive : seules les règles ont été appliquées. Relisez particulièrement les noms." : "";
+  versEcouteur(`APERCU\t${a.id}\t${b64(titre)}\t${b64(a.original)}\t${b64(segs)}\t${b64(vals)}\t${b64(avert)}`);
+}
+
+async function reponseApercu(id, action, reste) {
+  const a = apercuEnCours;
+  if (!a || a.id !== id) return;
+  if (action === "ANNULER" || action === "ERREUR") {
+    apercuEnCours = null;
+    journaliser("apercu_annule", { ref: a.dossier, erreur: action === "ERREUR" });
+    if (action === "ERREUR") notifier("Anonymiseur", "Aperçu impossible : rien n'a été collé.", true);
+    return;
+  }
+  if (action === "AJOUTER") {
+    const m = /^(PERSONNE|SOCIETE|ADRESSE|AUTRE):([A-Za-z0-9+/=]*)$/.exec(reste);
+    if (!m) return;
+    const valeur = Buffer.from(m[2], "base64").toString("utf8").replace(/\s+/g, " ").trim();
+    if (valeur.length < 2 || valeur.length > 300 || /\[[A-Z_]+_\d+\]/.test(valeur)) { envoyerApercu(); return; }
+    const termes = a.termes.concat(`${m[1]}: ${valeur}`);
+    const p = await preparerApercu(a.original, a.dossier, termes);
+    if (!p.segments) { notifier("Anonymiseur", "Cette sélection n'a pas pu être masquée.", true); envoyerApercu(); return; }
+    Object.assign(a, { termes, segments: p.segments, correspondances: p.correspondances, avertissements: p.r.avertissements || [] });
+    journaliser("apercu_ajout", { ref: a.dossier, type: m[1] });
+    envoyerApercu();
+    return;
+  }
+  // OK : collage du texte pseudonymisé, sauf les données laissées en clair par l'utilisateur
+  apercuEnCours = null;
+  const connus = new Set(a.segments.map(s => s.marqueur));
+  const decoches = String(reste || "").split(",").map(x => x.trim()).filter(x => connus.has(x));
+  let final = texteFinal(a.original, a.segments, decoches);
+  if (a.crlf) final = final.replace(/\n/g, "\r\n");
+  const e = await ecrirePressePapiers(final);
+  if (e.erreur) return notifier("Anonymiseur", "Presse-papiers indisponible : rien n'a été collé.", true);
+  versEcouteur("COLLER_CIBLE");
+  toucher(a.c);
+  const n = a.segments.filter(s => !decoches.includes(s.marqueur)).length;
+  journaliser(a.auto ? "collage_automatique" : "raccourci_coller", { ref: a.dossier, caracteres: a.original.length, remplacements: n,
+    laisses_en_clair: decoches.length, apercu: true });
+}
+
+function traiterApercu(id, action, reste) {
+  fileApercu = fileApercu.then(() => reponseApercu(id, action, reste)).catch(e => {
+    log("aperçu :", e.message);
+    apercuEnCours = null;
+    notifier("Anonymiseur", "Erreur de l'aperçu : rien n'a été collé.", true);
+  });
+}
+
 async function raccourciColler(auto = false) {
   const lu = await lirePressePapiers();
   const texte = String(lu.texte || "");
   if (auto && !lu.erreur && !texte.trim()) { versEcouteur("COLLER"); return; } // rien à pseudonymiser : collage ordinaire
   if (lu.erreur || !texte.trim()) return notifier("Anonymiseur", "Le presse-papiers ne contient pas de texte à coller.", true);
   const { c, dossier } = refRaccourci();
+  if (APERCU_COLLAGE && ecouteur) {
+    const original = texte.replace(/\r\n?/g, "\n");
+    const p = await preparerApercu(original, dossier, []);
+    if ((p.r.nb_remplacements || 0) > 0 && Array.isArray(p.segments) && p.segments.length) {
+      apercuEnCours = { id: crypto.randomBytes(8).toString("hex"), original, crlf: /\r\n/.test(texte), dossier, c, auto, termes: [],
+        segments: p.segments, correspondances: p.correspondances, avertissements: p.r.avertissements || [] };
+      journaliser("apercu_ouvert", { ref: dossier, caracteres: original.length, remplacements: p.r.nb_remplacements, entites: compteTypes(p.r.entites) });
+      envoyerApercu();
+      return;
+    }
+  }
   const r = await anonymiserTexte(texte, dossier);
   const e = await ecrirePressePapiers(String(r.texte || ""));
   if (e.erreur) return notifier("Anonymiseur", "Presse-papiers indisponible : rien n'a été collé.", true);
@@ -3172,6 +3462,8 @@ function demarrerEcouteur() {
     while ((i = tampon.indexOf("\n")) >= 0) {
       const ligne = tampon.slice(0, i).trim();
       tampon = tampon.slice(i + 1);
+      const reponse = /^APERCU:([0-9a-f]+):(OK|ANNULER|AJOUTER|ERREUR)(?::(.*))?$/.exec(ligne);
+      if (reponse) { traiterApercu(reponse[1], reponse[2], reponse[3] || ""); continue; }
       const evenement = /^HOTKEY:(COLLER|REID|AUTO|AUTO_FICHIER|AUTO_IMAGE)$/.exec(ligne);
       if (evenement && evenement[1] !== "COLLER" && evenement[1] !== "REID") traiterRaccourci(evenement[1]);
       else if (ligne === "HOTKEY:COLLER") traiterRaccourci("COLLER");
@@ -3470,18 +3762,8 @@ async function requeteNavigateur(req, res, json) {
       toucher(c);
       journaliser("navigateur_pseudonymiser", { ref: dossier, site: String(corps.site || "").slice(0, 30), caracteres: texte.length,
         remplacements: r.nb_remplacements, entites: compteTypes(r.entites) });
-      // Correspondances pour l'historique du panneau (local) : vraies valeurs obtenues en ré-identifiant les seuls marqueurs
-      let correspondances = [];
-      const marqueurs = [...new Set((r.entites || []).map(e => e.marqueur).filter(Boolean))].slice(0, 200);
-      if (marqueurs.length) {
-        try {
-          const ri = await (await appelApi("/api/reidentifier", { method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ texte: marqueurs.join("\n"), dossier }) })).json();
-          const valeurs = String(ri.texte || "").split("\n");
-          const types = new Map((r.entites || []).map(e => [e.marqueur, e.type]));
-          correspondances = marqueurs.map((m, i) => ({ marqueur: m, type: types.get(m) || "", valeur: valeurs[i] || "" }));
-        } catch { /* historique sans correspondances */ }
-      }
+      // Correspondances pour l'historique du panneau (local)
+      const correspondances = await correspondancesDe(r, dossier);
       return json(res, 200, { texte: String(r.texte || ""), remplacements: r.nb_remplacements || 0, avertissements: r.avertissements || [],
         dossier: c ? (c.libelle || c.ref) : null, correspondances });
     }

@@ -1024,6 +1024,7 @@ test("raccourcis : Coller pseudonymisé puis Remettre les vrais noms, avec les m
   const { client, j, faux } = await contexte(t, { env: {
     ANON_RACCOURCIS: "true", ANON_ECOUTEUR_COMMANDE: JSON.stringify([process.execPath, path.join(__dirname, "faux-ecouteur.js")]),
     ANON_FAUX_DECLENCHEUR: declencheur, ANON_FAUX_JOURNAL: journalEcouteur, ANON_ENVOIS: path.join(tmp, "envois"), ANON_SENDTO: "0",
+    ANON_APERCU_COLLAGE: "0",
   } });
   await client.outil("choisir_dossier", { chemin: j.affaire });
   const lecture = await client.outil("lire_fichier_anonymise", { fichier: "Note Dupont.txt" });
@@ -1073,6 +1074,7 @@ test("1.10.0 : Ctrl+V automatique dans Claude (texte pseudonymisé, fichier bloq
   const { client, j, faux } = await contexte(t, { env: {
     ANON_RACCOURCIS: "true", ANON_ECOUTEUR_COMMANDE: JSON.stringify([process.execPath, path.join(__dirname, "faux-ecouteur.js")]),
     ANON_FAUX_DECLENCHEUR: declencheur, ANON_FAUX_JOURNAL: journalEcouteur, ANON_ENVOIS: path.join(tmp, "envois"), ANON_SENDTO: "0",
+    ANON_APERCU_COLLAGE: "0",
   } });
   await client.outil("choisir_dossier", { chemin: j.affaire });
   const lecture = await client.outil("lire_fichier_anonymise", { fichier: "Note Dupont.txt" });
@@ -1107,6 +1109,66 @@ test("1.10.0 : Ctrl+V automatique dans Claude (texte pseudonymisé, fichier bloq
   assert.match(titre, /lecture en clair/);
   assert.equal(texte, "Cher Jean Dupont, voici la réponse.");
   assert.ok(/collage_automatique/.test(lire(j.journal)) && /collage_bloque/.test(lire(j.journal)) && !/Dupont|ZORVAL/.test(lire(j.journal)));
+  aucuneFuite(client, j);
+});
+
+test("1.14.0 : aperçu avant collage (fenêtre locale) : décocher, masquer une sélection, annuler", async t => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "anon-apercu-"));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const declencheur = path.join(tmp, "declencheur.txt"), journalEcouteur = path.join(tmp, "ecouteur.log"), reponses = path.join(tmp, "reponses.txt");
+  const { client, j, faux } = await contexte(t, { env: {
+    ANON_RACCOURCIS: "true", ANON_ECOUTEUR_COMMANDE: JSON.stringify([process.execPath, path.join(__dirname, "faux-ecouteur.js")]),
+    ANON_FAUX_DECLENCHEUR: declencheur, ANON_FAUX_JOURNAL: journalEcouteur, ANON_FAUX_APERCU: reponses,
+    ANON_ENVOIS: path.join(tmp, "envois"), ANON_SENDTO: "0",
+  } });
+  await client.outil("choisir_dossier", { chemin: j.affaire });
+  const lecture = await client.outil("lire_fichier_anonymise", { fichier: "Note Dupont.txt" });
+  const ref = /« (D-[0-9a-f]{8}) »/.exec(lecture.texte)[1];
+  const M = v => faux.dossiers.get(ref).entites.get(v).marqueur;
+  const commandes = () => lire(journalEcouteur).split("\n").filter(Boolean);
+  const d = x => Buffer.from(x, "base64").toString("utf8");
+  const apercus = () => commandes().filter(c => c.startsWith("APERCU\t")).map(c => {
+    const [, id, titre, original, segs, vals, avert] = c.split("\t");
+    return {
+      id, titre: d(titre), original: d(original), avert: d(avert),
+      segments: d(segs).split("\n").filter(Boolean).map(l => l.split(";")),
+      valeurs: Object.fromEntries(d(vals).split("\n").filter(Boolean).map(l => [l.slice(0, l.indexOf("=")), d(l.slice(l.indexOf("=") + 1))])),
+    };
+  });
+  const b64 = s => Buffer.from(s, "utf8").toString("base64");
+
+  // Ctrl+V : la fenêtre d'aperçu reçoit le texte et les données repérées ; on masque « contrat », on laisse ZORVAL en clair
+  fs.writeFileSync(reponses, `AJOUTER:AUTRE:${b64("contrat")}\nOK:${M("ZORVAL")}\n`, "utf8");
+  fs.writeFileSync(j.pressePapiers, "Jean Dupont attaque ZORVAL\r\nau sujet du contrat.", "utf8");
+  fs.writeFileSync(declencheur, "AUTO", "utf8");
+  assert.ok(await attendre(() => commandes().includes("COLLER_CIBLE")), "collé après validation de l'aperçu");
+  const [a1, a2] = apercus();
+  assert.equal(a1.original, "Jean Dupont attaque ZORVAL\nau sujet du contrat.");
+  assert.deepEqual(a1.segments.map(([x, y, m]) => [a1.original.slice(+x, +y), m]), [["Jean Dupont", M("Jean Dupont")], ["ZORVAL", M("ZORVAL")]]);
+  assert.equal(a1.valeurs[M("Jean Dupont")], "Jean Dupont", "vraies valeurs pour la fenêtre locale");
+  assert.equal(a2.id, a1.id, "même aperçu, mis à jour après « Masquer la sélection »");
+  const seg = a2.segments.find(([x, y]) => a2.original.slice(+x, +y) === "contrat");
+  assert.ok(seg, "la sélection est masquée");
+  assert.equal(lire(j.pressePapiers), `${M("Jean Dupont")} attaque ZORVAL\r\nau sujet du ${seg[2]}.`);
+  assert.equal(commandes().filter(c => c === "COLLER").length, 0, "pas de collage direct");
+
+  // Annuler : rien n'est collé, le presse-papiers garde le texte copié
+  fs.writeFileSync(reponses, "ANNULER\n", "utf8");
+  fs.writeFileSync(j.pressePapiers, "Jean Dupont relance.", "utf8");
+  fs.writeFileSync(declencheur, "AUTO", "utf8");
+  assert.ok(await attendre(() => apercus().length === 3));
+  await new Promise(r => setTimeout(r, 400));
+  assert.equal(commandes().filter(c => c === "COLLER_CIBLE").length, 1, "rien de collé");
+  assert.equal(lire(j.pressePapiers), "Jean Dupont relance.");
+
+  // Texte sans donnée : pas d'aperçu, collage ordinaire
+  fs.writeFileSync(j.pressePapiers, "Merci pour votre aide.", "utf8");
+  fs.writeFileSync(declencheur, "AUTO", "utf8");
+  assert.ok(await attendre(() => commandes().includes("COLLER")));
+  assert.equal(apercus().length, 3);
+  const journalOps = lire(j.journal);
+  assert.ok(/apercu_ouvert/.test(journalOps) && /apercu_ajout/.test(journalOps) && /apercu_annule/.test(journalOps));
+  assert.ok(!/Dupont|ZORVAL|contrat/.test(journalOps), "journal sans valeur");
   aucuneFuite(client, j);
 });
 

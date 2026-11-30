@@ -5,7 +5,7 @@
 /*
  * Construit le moteur de l'extension de navigateur à partir du moteur de l'extension Claude (une seule source) :
  *   node outils/construire-navigateur.js
- *     → navigateur/moteur/anonymiseur.js (detect.js + moteur.js + ner-modele.js + listes, en module ES pour le navigateur)
+ *     → navigateur/moteur/anonymiseur.js (detect.js + moteur.js + ner-modele.js + apercu.js + listes, en module ES pour le navigateur)
  *   node outils/construire-navigateur.js --vendre <node_modules> <cache des modèles>
  *     → copie en plus transformers.js et onnxruntime (navigateur/lib) et le modèle CamemBERT-NER (navigateur/modele),
  *       le fichier du modèle étant coupé en deux parties de moins de 100 Mo (limite de GitHub), recollées par l'extension.
@@ -22,7 +22,7 @@ const NAV = path.join(RACINE, "navigateur");
 function construireMoteur() {
   const donnees = {};
   for (const f of fs.readdirSync(path.join(SRC, "data"))) donnees[f] = fs.readFileSync(path.join(SRC, "data", f), "utf8");
-  const modules = ["detect", "moteur", "ner-ollama", "ner-modele"].map(n =>
+  const modules = ["detect", "moteur", "ner-ollama", "ner-modele", "apercu"].map(n =>
     `  "./${n}": function (module, exports, require, __dirname) {\n${fs.readFileSync(path.join(SRC, n + ".js"), "utf8")}\n  },`).join("\n");
   const sortie = `// FICHIER GÉNÉRÉ par outils/construire-navigateur.js à partir de server/moteur/*.js : ne pas le modifier à la main.
 // AxiorHub Pseudonymisation Claude - Créée par Timo Rainio Avocat (GNU AGPL v3 ou ultérieure)
@@ -49,6 +49,7 @@ const M = exiger("./moteur");
 export const Moteur = M.Moteur, Stockage = M.Stockage, CONSIGNE = M.CONSIGNE;
 export const D = exiger("./detect");
 export const candidatsModele = exiger("./ner-modele").candidatsModele;
+export const { segmentsMasques, texteFinal } = exiger("./apercu");
 `;
   fs.mkdirSync(path.join(NAV, "moteur"), { recursive: true });
   fs.writeFileSync(path.join(NAV, "moteur", "anonymiseur.js"), sortie);

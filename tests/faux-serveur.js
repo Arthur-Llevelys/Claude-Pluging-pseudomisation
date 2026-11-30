@@ -31,11 +31,11 @@ function creer() {
     return d;
   }
 
-  function anonymiser(texte, id) {
+  function anonymiser(texte, id, termes = []) {
     const d = dossier(id);
     const vues = new Map();
     let out = texte;
-    for (const [type, valeur] of SENSIBLES) {
+    for (const [type, valeur] of SENSIBLES.concat(termes)) {
       if (!out.includes(valeur)) continue;
       let e = d.entites.get(valeur);
       if (!e) {
@@ -109,7 +109,9 @@ function creer() {
     if (url.pathname === "/api/anonymiser" && req.method === "POST") {
       const b = JSON.parse(corps.toString("utf8"));
       journal.push({ route: "anonymiser", dossier: b.dossier });
-      return json(200, anonymiser(b.texte, b.dossier));
+      // Termes à masquer en plus (« TYPE: valeur »), comme le vrai serveur
+      const termes = ((b.options && b.options.termes) || []).map(t => /^([A-Z_]+):\s*(.+)$/.exec(t)).filter(Boolean).map(m => [m[1], m[2]]);
+      return json(200, anonymiser(b.texte, b.dossier, termes));
     }
     if (url.pathname === "/api/anonymiser-fichier" && req.method === "POST") {
       const c = champsMultipart(corps, req.headers["content-type"]);

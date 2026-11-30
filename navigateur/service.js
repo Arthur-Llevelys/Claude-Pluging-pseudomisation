@@ -4,7 +4,7 @@
 //    sans rien installer ;
 //  - moteur « du poste » : l'Anonymiseur local (Claude Desktop ou service), appairé, à l'adresse http://127.0.0.1:<port>.
 // Les vraies valeurs ne sont gardées qu'en mémoire (chrome.storage.session) et ne retournent jamais vers la page du site.
-import { segmentsMasques, texteFinal } from "./moteur/stockage.js";
+import { segmentsMasques, texteFinal } from "./moteur/anonymiseur.js";
 
 // --------------------------------------------------------------------- interrupteur, badge
 async function majBadge() {

@@ -1,9 +1,9 @@
 # AxiorHub : Extension de pseudonymisation dans Claude Desktop
 **Créée par Timo Rainio Avocat** · Logiciel libre sous licence [GNU AGPL v3 ou ultérieure](LICENSE) · Windows, macOS, Linux
 
-## 📦 [Télécharger l'extension pour Claude Desktop](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-cabinet-1.13.0.mcpb)
+## 📦 [Télécharger l'extension pour Claude Desktop](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-cabinet-1.14.0.mcpb)
 
-*Nouveau : Version pour Mistral Vibe Desktop : [anonymiseur-vibe-1.13.0.zip](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-1.13.0.zip) (voir « Nouveau dans la 1.9 »)*
+*Nouveau : Version pour Mistral Vibe Desktop : [anonymiseur-vibe-1.14.0.zip](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-1.14.0.zip) (voir « Nouveau dans la 1.9 »)*
 
 ### Extension pour Claude Desktop qui permet de travailler avec Claude sur des dossiers clients sans que les données personnelles quittent votre poste. 
 
@@ -43,7 +43,7 @@ Courrier enregistré avec les données restituées : « Madame Hélène Vasseur�
 
 1. **[Claude Desktop](https://claude.com/fr/download)** installé et connecté. (un abonnement est nécessaire).
 
-2. **Téléchargez** [`paquets/anonymiseur-cabinet-1.13.0.mcpb`](paquets/) puis, **dans Claude Desktop** : Paramètres (`Ctrl` + `,`)
+2. **Téléchargez** [`paquets/anonymiseur-cabinet-1.14.0.mcpb`](paquets/) puis, **dans Claude Desktop** : Paramètres (`Ctrl` + `,`)
    → **Extensions** → glissez le fichier dans la fenêtre et validez l'installation.
 
 3. **Dans les réglages de l'extension :**
@@ -116,6 +116,23 @@ Un journal local trace chaque opération **sans aucune donnée en clair**.
 données réelles. Le texte ré-identifié est écrit sur votre poste ou dans le presse-papiers, jamais dans la conversation.
 
 ---
+## Nouveau dans la 1.14.0 : aperçu avant collage dans Claude Desktop (et Vibe)
+
+Quand le texte copié contient des données à masquer, **Ctrl+V** (ou Ctrl+Alt+Maj+V) n'envoie plus rien directement :
+une **fenêtre Windows locale** s'ouvre d'abord.
+
+- **Pastilles** : une par donnée repérée (« Claire Martin-Durand → [PERSONNE_1] »…), colorées par type. Décocher une
+  pastille laisse la donnée en clair.
+- **Texte copié**, données surlignées : un clic sur une donnée la laisse aussi en clair.
+- **« Masquer la sélection »** : sélectionnez un nom oublié, choisissez son type (Personne, Société, Adresse, Autre).
+- **« Voir le texte qui sera collé »** : la version exacte que recevra l'IA.
+- **« Coller le texte pseudonymisé »** (ou Ctrl+Entrée) : la fenêtre de Claude revient au premier plan et le texte
+  est collé. **Annuler** (Échap) : rien n'est collé, le presse-papiers garde votre texte.
+
+Un texte sans donnée à masquer est collé directement, comme avant. Cette fenêtre reste sur votre poste : rien ne passe
+par l'IA, et le journal ne garde que des nombres. Elle fonctionne avec le serveur du cabinet comme avec le moteur local.
+Réglage **« Aperçu avant collage »** de l'extension (activé par défaut) : décoché, on retrouve le collage direct.
+
 ## Nouveau dans la 1.13.0 : extension de navigateur autonome, avec aperçu avant collage
 
 - **Rien d'autre à installer** : l'extension Chrome / Edge contient désormais son propre moteur de détection (les
@@ -210,7 +227,7 @@ même détection, les mêmes tables de correspondance et les mêmes marqueurs qu
 **Installation de l'extension spécifiquement pour Mistral Vibe Desktop (Windows)**
 
 1. Installez **Node.js** (version LTS, [nodejs.org](https://nodejs.org)) : Vibe ne le fournit pas, contrairement à Claude Desktop.
-2. Téléchargez [`paquets/anonymiseur-vibe-1.13.0.zip`](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-1.13.0.zip),
+2. Téléchargez [`paquets/anonymiseur-vibe-1.14.0.zip`](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-1.14.0.zip),
    décompressez-le, puis double-cliquez sur **`vibe\installer-pour-vibe.cmd`**.
 3. Une fenêtre s'ouvre : adresse du serveur et **clé d'API** (ou « Moteur local »), dossier racine des affaires, case
    **« Verrouiller le dossier racine pour Vibe »** (laissez-la cochée). Si l'extension est déjà installée dans Claude

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Anonymiseur (cabinet) pour claude.ai et ChatGPT",
   "short_name": "Anonymiseur",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "description": "Pseudonymise sur votre poste, sans rien installer, ce que vous envoyez à claude.ai et ChatGPT, avec aperçu avant collage.",
   "permissions": [
     "storage",

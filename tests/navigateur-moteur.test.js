@@ -61,7 +61,9 @@ test("le moteur du navigateur est à jour et identique au moteur de l'extension 
 });
 
 test("aperçu : positions retrouvées à partir du texte pseudonymisé, texte final avec données laissées en clair", async () => {
-  const { segmentsMasques, texteFinal } = await importer("navigateur/moteur/stockage.js");
+  const { segmentsMasques, texteFinal } = await importer("navigateur/moteur/anonymiseur.js");
+  const commun = require("../server/moteur/apercu");
+  assert.equal(typeof commun.segmentsMasques, "function");
   const o = "Jean Dupont ZORVAL. Puis Jean Dupont revient chez ZORVAL.";
   const p = "[PERSONNE_1] [SOCIETE_1]. Puis [PERSONNE_1] revient chez [SOCIETE_1].";
   const s = segmentsMasques(o, p, { "[PERSONNE_1]": "Jean Dupont", "[SOCIETE_1]": "ZORVAL" });
