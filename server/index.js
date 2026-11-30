@@ -104,7 +104,7 @@ function chargerReglagesFichier(fichier) {
 }
 chargerReglagesFichier(process.env.ANON_REGLAGES || "");
 
-const VERSION = "1.11.0";
+const VERSION = "1.12.0";
 const MODE_HTTP = process.argv.includes("--http");
 const SERVEUR = (process.env.ANON_SERVEUR || "http://127.0.0.1:8765").replace(/\/+$/, "");
 const CLE = process.env.ANON_CLE || "";
@@ -3374,6 +3374,7 @@ function demarrer() {
   });
   log(`démarré (v${VERSION}) — serveur ${SERVEUR}`);
   demarrerRaccourcis();
+  demarrerServiceNavigateur();
 }
 
 // Le serveur démarre TOUJOURS, y compris lorsque Claude Desktop charge ce fichier par l'intermédiaire
@@ -3466,8 +3467,20 @@ async function requeteNavigateur(req, res, json) {
       toucher(c);
       journaliser("navigateur_pseudonymiser", { ref: dossier, site: String(corps.site || "").slice(0, 30), caracteres: texte.length,
         remplacements: r.nb_remplacements, entites: compteTypes(r.entites) });
+      // Correspondances pour l'historique du panneau (local) : vraies valeurs obtenues en ré-identifiant les seuls marqueurs
+      let correspondances = [];
+      const marqueurs = [...new Set((r.entites || []).map(e => e.marqueur).filter(Boolean))].slice(0, 200);
+      if (marqueurs.length) {
+        try {
+          const ri = await (await appelApi("/api/reidentifier", { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ texte: marqueurs.join("\n"), dossier }) })).json();
+          const valeurs = String(ri.texte || "").split("\n");
+          const types = new Map((r.entites || []).map(e => [e.marqueur, e.type]));
+          correspondances = marqueurs.map((m, i) => ({ marqueur: m, type: types.get(m) || "", valeur: valeurs[i] || "" }));
+        } catch { /* historique sans correspondances */ }
+      }
       return json(res, 200, { texte: String(r.texte || ""), remplacements: r.nb_remplacements || 0, avertissements: r.avertissements || [],
-        dossier: c ? (c.libelle || c.ref) : null });
+        dossier: c ? (c.libelle || c.ref) : null, correspondances });
     }
     if (chemin === "/navigateur/reidentifier") {
       if (!trouverMarqueurs(texte, await typesMarqueurs()).length) return json(res, 200, { texte, remplacements: 0, inconnus: [] });
@@ -3483,6 +3496,34 @@ async function requeteNavigateur(req, res, json) {
     log("navigateur :", e.message);
     return json(res, e instanceof ErreurOutil ? 502 : 500, { erreur: e instanceof ErreurOutil ? e.message.slice(0, 300) : "erreur interne" });
   }
+}
+
+/** 1.12.0 — dans Claude Desktop (mode stdio), l'extension rend aussi le service du navigateur sur 127.0.0.1 : plus besoin
+ *  d'installer le service en tâche de fond. Seuls les points d'accès /navigateur/* sont servis ; si le port est déjà pris
+ *  (service en tâche de fond lancé pour Vibe), on lui laisse la place et on réessaie plus tard. */
+function demarrerServiceNavigateur() {
+  if (/^(0|false|non|no)$/i.test(valeurConfig(process.env.ANON_SERVICE_NAVIGATEUR || ""))) return;
+  const http = require("http");
+  const port = parseInt(valeurConfig(process.env.ANON_HTTP_PORT || ""), 10) || 8790;
+  const hotesAdmis = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
+  const json = (res, code, corps) => {
+    const b = corps === undefined ? "" : JSON.stringify(corps);
+    res.writeHead(code, Object.assign({ "Cache-Control": "no-store" }, b ? { "Content-Type": "application/json; charset=utf-8" } : {}));
+    res.end(b);
+  };
+  let actif = false;
+  const essayer = () => {
+    if (actif) return;
+    const serveur = http.createServer((req, res) => {
+      if (hotesAdmis.has(String(req.headers.host || "").toLowerCase()) && (req.url || "").startsWith("/navigateur/")) return requeteNavigateur(req, res, json);
+      return json(res, 404, { erreur: "inconnu" });
+    });
+    serveur.on("error", e => { if (e.code !== "EADDRINUSE") log("service navigateur :", e.message); });
+    serveur.listen(port, "127.0.0.1", () => { actif = true; log(`service navigateur actif sur 127.0.0.1:${port}`); });
+    serveur.on("close", () => { actif = false; });
+  };
+  essayer();
+  setInterval(essayer, 60000).unref();
 }
 
 function demarrerHttp() {

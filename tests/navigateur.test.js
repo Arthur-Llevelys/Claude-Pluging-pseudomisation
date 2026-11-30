@@ -89,3 +89,35 @@ test("extension de navigateur : appairage refusé dans la fenêtre locale", asyn
   assert.equal(a.statut, 403);
   assert.match(a.d.erreur, /refusé/);
 });
+
+test("1.12.0 : l'extension lancée par Claude Desktop (stdio) rend aussi le service du navigateur ; historique avec correspondances", async t => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "anon-nav-stdio-"));
+  const faux = creerFauxServeur();
+  const url = await faux.demarrer();
+  const port = 21000 + Math.floor(Math.random() * 2000);
+  const env = Object.assign({}, process.env, {
+    ANON_SERVEUR: url, ANON_CLE: faux.CLE, ANON_ETAT: path.join(tmp, "etat", "etat.json"), ANON_JOURNAL: path.join(tmp, "journal.log"),
+    ANON_RACCOURCIS: "0", ANON_HTTP_PORT: String(port), ANON_APPAIRAGE_SIMULE: "oui",
+  });
+  delete env.ANON_MODE_TEST; delete env.ANON_HTTP_JETON; delete env.ANON_SERVICE_NAVIGATEUR;
+  const proc = spawn(process.execPath, [SCRIPT], { env, stdio: ["pipe", "ignore", "pipe"] });
+  t.after(async () => { proc.stdin.end(); proc.kill(); await faux.arreter(); fs.rmSync(tmp, { recursive: true, force: true }); });
+  await new Promise((ok, ko) => {
+    const delai = setTimeout(() => ko(new Error("service navigateur non démarré")), 15000);
+    proc.stderr.on("data", d => { if (/service navigateur actif/.test(String(d))) { clearTimeout(delai); ok(); } });
+  });
+  const appel = async (chemin, corps = {}, jeton) => {
+    const r = await fetch(`http://127.0.0.1:${port}${chemin}`, { method: "POST",
+      headers: Object.assign({ Origin: EXT, "Content-Type": "application/json" }, jeton ? { Authorization: `Bearer ${jeton}` } : {}), body: JSON.stringify(corps) });
+    let d = null; try { d = await r.json(); } catch { /* vide */ }
+    return { statut: r.status, d };
+  };
+  // seul le navigateur est servi : pas de point d'accès MCP sur ce port
+  assert.equal((await fetch(`http://127.0.0.1:${port}/mcp`, { method: "POST", body: "{}" })).status, 404);
+  const { d: { jeton } } = await appel("/navigateur/appairer", { code: "482913" });
+  assert.ok(jeton);
+  const p = await appel("/navigateur/pseudonymiser", { texte: "Jean Dupont attaque ZORVAL & Fils.", site: "claude.ai" }, jeton);
+  assert.equal(p.statut, 200);
+  assert.deepEqual(p.d.correspondances.map(c => c.valeur).sort(), ["Jean Dupont", "ZORVAL & Fils"]);
+  assert.ok(p.d.correspondances.every(c => /^\[[A-Z_]+_\d+\]$/.test(c.marqueur) && c.type));
+});

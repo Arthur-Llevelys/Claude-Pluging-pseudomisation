@@ -101,7 +101,7 @@ async function contexte(t, options = {}) {
     ANON_SERVEUR: url, ANON_CLE: faux.CLE, ANON_DOSSIER_TRAVAIL: j.racine, ANON_DOSSIER_SORTIE: j.sortie,
     ANON_DOSSIER_DEFAUT: "general", ANON_ETAT: j.etat, ANON_SELECTEUR_SIMULE: j.selection, ANON_ATTENTE_SELECTION_MS: "3000",
     ANON_SAISIE_SIMULEE: j.saisie, ANON_SELECTEUR_FICHIERS_SIMULE: j.fichiers, ANON_PRESSE_PAPIERS_SIMULE: j.pressePapiers,
-    ANON_TELECHARGEMENTS: j.telechargements, ANON_JOURNAL: j.journal,
+    ANON_TELECHARGEMENTS: j.telechargements, ANON_JOURNAL: j.journal, ANON_SERVICE_NAVIGATEUR: "0",
   }, options.env || {});
   const client = new Client(env, { racines: options.racines ? options.racines(j) : null });
   t.after(async () => { client.fermer(); await faux.arreter(); fs.rmSync(j.tmp, { recursive: true, force: true }); });

@@ -1,7 +1,7 @@
 # Politique de confidentialité — Anonymiseur (cabinet) pour claude.ai et ChatGPT
 
 *AxiorHub Pseudonymisation Claude - Créée par Timo Rainio Avocat. Logiciel libre (GNU AGPL v3 ou ultérieure).*
-*Dernière mise à jour : 29 novembre 2026.*
+*Dernière mise à jour : 30 novembre 2026.*
 
 ## En bref
 
@@ -30,6 +30,8 @@ installé dans son réseau (par exemple le serveur de son cabinet). L'auteur de 
 | Donnée | Où | Durée |
 |---|---|---|
 | Jeton d'appairage et port de l'Anonymiseur local | stockage de l'extension sur l'ordinateur (`chrome.storage.local`) | jusqu'à la désinstallation |
+| Historique des données masquées : heure, site, marqueurs et vraies valeurs correspondantes (50 entrées au plus) | **mémoire** du navigateur (`chrome.storage.session`), jamais sur disque | effacé à la fermeture du navigateur ou par « Effacer l'historique » |
+| Interrupteur marche / arrêt | stockage de l'extension (`chrome.storage.local`) | jusqu'à la désinstallation |
 | Réponses ré-identifiées affichées dans le panneau (20 au plus) | **mémoire** du navigateur (`chrome.storage.session`), jamais sur disque | effacées à la fermeture du navigateur |
 | Table de correspondance entre marqueurs et vraies valeurs | **Anonymiseur local**, chiffrée, sur l'ordinateur ou le serveur de l'utilisateur | gérée par l'utilisateur |
 | Journal des opérations | Anonymiseur local, **sans aucune donnée en clair** (types et nombres seulement) | géré par l'utilisateur |

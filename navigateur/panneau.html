@@ -2,32 +2,63 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Anonymiseur : lecture en clair</title>
+<title>Anonymiseur</title>
 <style>
   body { font: 14px/1.5 system-ui, sans-serif; margin: 0; color: #1d1d1b; background: #fafaf7; }
   header { padding: 12px 14px; background: #1f5132; color: #fff; }
-  header h1 { font-size: 15px; margin: 0; }
-  header p { margin: 4px 0 0; font-size: 12px; opacity: .85; }
+  header.arret { background: #b3261e; }
+  header h1 { font-size: 15px; margin: 0; display: flex; justify-content: space-between; align-items: center; }
+  header p { margin: 4px 0 0; font-size: 12px; opacity: .9; }
+  .interrupteur { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .interrupteur input { display: none; }
+  .glissiere { width: 38px; height: 20px; border-radius: 10px; background: rgba(255,255,255,.35); position: relative; transition: .2s; }
+  .glissiere::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: .2s; }
+  .interrupteur input:checked + .glissiere { background: #7fd19b; }
+  .interrupteur input:checked + .glissiere::after { left: 20px; }
+  nav { display: flex; border-bottom: 1px solid #ddd; background: #fff; }
+  nav button { flex: 1; border: 0; background: none; padding: 9px; font: inherit; cursor: pointer; color: #555; border-bottom: 2px solid transparent; }
+  nav button.actif { color: #1f5132; border-bottom-color: #1f5132; font-weight: 600; }
   main { padding: 12px 14px; }
   .etat { font-size: 12px; color: #555; margin-bottom: 10px; }
   .erreur { color: #b3261e; }
-  button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #1f5132; background: #fff; color: #1f5132; cursor: pointer; }
+  button.b { font: inherit; font-size: 13px; padding: 5px 11px; border-radius: 6px; border: 1px solid #1f5132; background: #fff; color: #1f5132; cursor: pointer; }
   button.principal { background: #1f5132; color: #fff; }
   article { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
-  article .meta { font-size: 11px; color: #777; display: flex; justify-content: space-between; align-items: center; }
+  article .meta { font-size: 11px; color: #777; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   article pre { white-space: pre-wrap; word-wrap: break-word; font: inherit; margin: 8px 0 0; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 13px; }
+  td { padding: 3px 4px; border-top: 1px solid #eee; vertical-align: top; }
+  td.m { font-family: Consolas, monospace; font-size: 12px; color: #6b4d00; white-space: nowrap; }
   .vide { color: #777; font-style: italic; }
+  .note { font-size: 11px; color: #777; margin-top: 12px; }
+  .cache { display: none; }
 </style>
 </head>
 <body>
-<header>
-  <h1>🛡 Lecture en clair</h1>
-  <p>Affiché sur ce poste seulement : rien n'est renvoyé au site ni à l'IA.</p>
+<header id="entete">
+  <h1>🛡 Anonymiseur
+    <label class="interrupteur" title="Activer ou désactiver la protection sur claude.ai et chatgpt.com">
+      <span id="libelle-interrupteur">Activée</span>
+      <input type="checkbox" id="interrupteur" checked><span class="glissiere"></span>
+    </label>
+  </h1>
+  <p id="sous-titre">Affiché sur ce poste seulement : rien n'est renvoyé au site ni à l'IA.</p>
 </header>
+<nav>
+  <button id="onglet-lectures" class="actif">Réponses en clair</button>
+  <button id="onglet-historique">Historique</button>
+</nav>
 <main>
   <div class="etat" id="etat">Connexion à l'Anonymiseur…</div>
-  <button class="principal" id="presse-papiers">Remettre les vrais noms dans le texte copié</button>
-  <div id="liste"></div>
+  <section id="vue-lectures">
+    <button class="b principal" id="presse-papiers">Remettre les vrais noms dans le texte copié</button>
+    <div id="liste"></div>
+  </section>
+  <section id="vue-historique" class="cache">
+    <button class="b" id="effacer">Effacer l'historique</button>
+    <div id="historique"></div>
+    <p class="note">L'historique est gardé en mémoire seulement : il s'efface à la fermeture du navigateur.</p>
+  </section>
 </main>
 <script src="panneau.js"></script>
 </body>

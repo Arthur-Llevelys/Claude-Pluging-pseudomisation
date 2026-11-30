@@ -4,7 +4,7 @@ Tout ce qu'il faut copier-coller est dans ce document, dans l'ordre où les maga
 
 **Fichiers à déposer** (dossier `publication-navigateur`) :
 
-- `anonymiseur-navigateur-1.11.1.zip` : l'extension (à déposer telle quelle, sans la décompresser) ;
+- `anonymiseur-navigateur-1.12.0.zip` : l'extension (à déposer telle quelle, sans la décompresser) ;
 - `captures/capture-1-panneau.png`, `captures/capture-2-appairage.png` (1280 × 800) ;
 - `captures/vignette-440x280.png` (petite vignette promotionnelle) ;
 - l'icône `icone-128.png` (dans le dossier `navigateur`).
@@ -28,7 +28,7 @@ Tout ce qu'il faut copier-coller est dans ce document, dans l'ordre où les maga
 
 ### 2. Déposer l'extension
 
-**Nouvel élément** → choisissez `anonymiseur-navigateur-1.11.1.zip`.
+**Nouvel élément** → choisissez `anonymiseur-navigateur-1.12.0.zip`.
 
 ### 3. Onglet « Fiche Play Store » (Store listing)
 
@@ -126,7 +126,7 @@ e-mail : transmettez-le-moi, je corrigerai.
 
 1. Allez sur <https://partner.microsoft.com/dashboard/microsoftedge/overview> et inscrivez-vous au programme
    « Microsoft Edge » (compte Microsoft, inscription gratuite pour un particulier).
-2. **Créer une extension** → déposez le même `anonymiseur-navigateur-1.11.1.zip`.
+2. **Créer une extension** → déposez le même `anonymiseur-navigateur-1.12.0.zip`.
 3. **Disponibilité** : publique ou masquée ; marchés : tous ou Europe.
 4. **Propriétés** : catégorie « Productivité » ; URL de confidentialité : l'adresse indiquée en haut de ce guide ;
    site Web et assistance : les mêmes adresses GitHub que pour Chrome.

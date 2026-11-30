@@ -3,13 +3,21 @@
 // Les textes en clair ré-identifiés ne sont gardés qu'en mémoire (chrome.storage.session), jamais sur disque.
 "use strict";
 
-chrome.runtime.onInstalled.addListener(() => {
+// Interrupteur marche / arrêt : badge rouge « OFF » sur l'icône tant que la protection est désactivée
+async function majBadge() {
+  const { actif = true } = await chrome.storage.local.get("actif");
+  await chrome.action.setBadgeText({ text: actif ? "" : "OFF" });
+  await chrome.action.setBadgeBackgroundColor({ color: "#b3261e" });
+  await chrome.action.setTitle({ title: actif ? "Anonymiseur : protection active — lecture en clair" : "Anonymiseur : PROTECTION DÉSACTIVÉE" });
+}
+function initialiser() {
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
   chrome.storage.session.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" }).catch(() => {});
-});
-chrome.runtime.onStartup.addListener(() => {
-  chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
-});
+  majBadge().catch(() => {});
+}
+chrome.runtime.onInstalled.addListener(initialiser);
+chrome.runtime.onStartup.addListener(initialiser);
+chrome.storage.onChanged.addListener((ch, zone) => { if (zone === "local" && ch.actif) majBadge().catch(() => {}); });
 
 async function reglages() {
   const r = await chrome.storage.local.get({ port: 8790, jeton: "" });
@@ -27,12 +35,19 @@ async function appeler(chemin, corps, sansJeton = false) {
       body: JSON.stringify(corps || {}),
     });
   } catch {
-    return { erreur: "L'Anonymiseur local ne répond pas : vérifiez qu'il est installé et lancé (installer-pour-navigateur.cmd)." };
+    return { erreur: "L'Anonymiseur local ne répond pas : ouvrez Claude Desktop (extension Anonymiseur 1.12 ou plus), ou lancez installer-pour-navigateur.cmd." };
   }
   let d = {};
   try { d = await rep.json(); } catch { /* corps vide */ }
   if (!rep.ok) return { erreur: d.erreur || `Erreur ${rep.status}` };
   return d;
+}
+
+// Historique des données masquées : en mémoire seulement (effacé à la fermeture du navigateur), 50 entrées au plus
+async function memoriserHistorique(entree) {
+  const { historique = [] } = await chrome.storage.session.get("historique");
+  historique.unshift(entree);
+  await chrome.storage.session.set({ historique: historique.slice(0, 50) });
 }
 
 async function memoriserLecture(texte, site) {
@@ -48,8 +63,15 @@ chrome.runtime.onMessage.addListener((msg, expediteur, repondre) => {
     // (la page d'options s'ouvre dans un onglet : on reconnaît les pages de l'extension à leur adresse, pas à l'absence d'onglet)
     const depuisExtension = expediteur.id === chrome.runtime.id && String(expediteur.url || "").startsWith(chrome.runtime.getURL(""));
     switch (msg && msg.type) {
-      case "pseudonymiser":
-        return appeler("pseudonymiser", { texte: String(msg.texte || ""), site: msg.site || "" });
+      case "pseudonymiser": {
+        const r = await appeler("pseudonymiser", { texte: String(msg.texte || ""), site: msg.site || "" });
+        if (!r.erreur && r.remplacements) {
+          await memoriserHistorique({ quand: Date.now(), site: msg.site || "", action: msg.action || "", remplacements: r.remplacements,
+            dossier: r.dossier || null, correspondances: r.correspondances || [] });
+        }
+        delete r.correspondances; delete r.dossier; // vraies valeurs et nom du dossier ne retournent jamais vers la page
+        return r;
+      }
       case "reponse": { // réponse de l'IA vue dans la page : ré-identifiée pour le panneau, jamais renvoyée à la page
         const r = await appeler("reidentifier", { texte: String(msg.texte || "") });
         if (!r.erreur && r.remplacements) await memoriserLecture(r.texte, msg.site || "");

@@ -1,9 +1,9 @@
 # AxiorHub : Extension de pseudonymisation dans Claude Desktop
 **Créée par Timo Rainio Avocat** · Logiciel libre sous licence [GNU AGPL v3 ou ultérieure](LICENSE) · Windows, macOS, Linux
 
-## 📦 [Télécharger l'extension pour Claude Desktop](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-cabinet-1.11.0.mcpb)
+## 📦 [Télécharger l'extension pour Claude Desktop](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-cabinet-1.12.0.mcpb)
 
-*Nouveau : Version pour Mistral Vibe Desktop : [anonymiseur-vibe-et-navigateur-1.11.0.zip](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip) (voir « Nouveau dans la 1.9 »)*
+*Nouveau : Version pour Mistral Vibe Desktop : [anonymiseur-vibe-et-navigateur-1.12.0.zip](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.12.0.zip) (voir « Nouveau dans la 1.9 »)*
 
 ### Extension pour Claude Desktop qui permet de travailler avec Claude sur des dossiers clients sans que les données personnelles quittent votre poste. 
 
@@ -43,7 +43,7 @@ Courrier enregistré avec les données restituées : « Madame Hélène Vasseur�
 
 1. **[Claude Desktop](https://claude.com/fr/download)** installé et connecté. (un abonnement est nécessaire).
 
-2. **Téléchargez** [`paquets/anonymiseur-cabinet-1.11.0.mcpb`](paquets/) puis, **dans Claude Desktop** : Paramètres (`Ctrl` + `,`)
+2. **Téléchargez** [`paquets/anonymiseur-cabinet-1.12.0.mcpb`](paquets/) puis, **dans Claude Desktop** : Paramètres (`Ctrl` + `,`)
    → **Extensions** → glissez le fichier dans la fenêtre et validez l'installation.
 
 3. **Dans les réglages de l'extension :**
@@ -116,6 +116,19 @@ Un journal local trace chaque opération **sans aucune donnée en clair**.
 données réelles. Le texte ré-identifié est écrit sur votre poste ou dans le presse-papiers, jamais dans la conversation.
 
 ---
+## Nouveau dans la 1.12.0 : extension de navigateur plus simple, interrupteur et historique
+
+- **Plus rien à installer pour les utilisateurs de Claude Desktop** : tant que Claude Desktop est ouvert avec
+  l'extension Anonymiseur, l'extension de navigateur (claude.ai, ChatGPT) l'utilise directement. Installez l'extension
+  Chrome / Edge, cliquez sur **Appairer** dans ses options, répondez **Oui** : c'est tout.
+  `installer-pour-navigateur.cmd` ne sert plus qu'à ceux qui n'utilisent pas Claude Desktop.
+- **Interrupteur marche / arrêt** en haut du panneau latéral : à l'arrêt, l'icône porte un badge rouge **« OFF »** et
+  un rappel s'affiche sur claude.ai et chatgpt.com.
+- **Historique des données masquées** (onglet « Historique » du panneau) : pour chaque collage ou envoi, l'heure, le
+  site et le tableau des correspondances (`[PERSONNE_1]` → nom réel). Gardé **en mémoire seulement** : il s'efface à la
+  fermeture du navigateur, ou par le bouton « Effacer l'historique ».
+- Réglage **« Service pour l'extension de navigateur »** de l'extension Claude (activé par défaut).
+
 ## Nouveau dans la 1.11.0 : claude.ai et ChatGPT dans le navigateur
 
 Une extension pour **Chrome** et **Edge** protège ce que vous envoyez à **claude.ai** et **chatgpt.com**. Elle s'appuie
@@ -138,7 +151,7 @@ panneau de l'extension, sur votre poste.
 ## 📦 [Télécharger l'extension pour un navigateur Chrome](https://chromewebstore.google.com/detail/anonymiseur-cabinet-pour/jaedcbmaoaibfaepfdbilbahlfldhahj?authuser=0&hl=fr)
 
 **Installation manuelle :**
-1. Téléchargez [`paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip`](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip)
+1. Téléchargez [`paquets/anonymiseur-vibe-et-navigateur-1.12.0.zip`](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.12.0.zip)
    et décompressez-le. Installez **Node.js** (version LTS, [nodejs.org](https://nodejs.org)) si ce n'est pas déjà fait.
 2. Double-cliquez sur **`vibe\installer-pour-navigateur.cmd`** : l'Anonymiseur tourne désormais sur le poste et démarre
    avec Windows (inutile si vous avez déjà installé la version Vibe).
@@ -172,7 +185,7 @@ même détection, les mêmes tables de correspondance et les mêmes marqueurs qu
 **Installation de l'extension spécifiquement pour Mistral Vibe Desktop (Windows)**
 
 1. Installez **Node.js** (version LTS, [nodejs.org](https://nodejs.org)) : Vibe ne le fournit pas, contrairement à Claude Desktop.
-2. Téléchargez [`paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip`](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.11.0.zip),
+2. Téléchargez [`paquets/anonymiseur-vibe-et-navigateur-1.12.0.zip`](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-et-navigateur-1.12.0.zip),
    décompressez-le, puis double-cliquez sur **`vibe\installer-pour-vibe.cmd`**.
 3. Une fenêtre s'ouvre : adresse du serveur et **clé d'API** (ou « Moteur local »), dossier racine des affaires, case
    **« Verrouiller le dossier racine pour Vibe »** (laissez-la cochée). Si l'extension est déjà installée dans Claude

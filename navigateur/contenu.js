@@ -15,6 +15,14 @@
     'button[aria-label="Send Message"], button[aria-label="Envoyer le message"], button[aria-label="Envoyer"], button[aria-label="Send"]';
   const SELECTEUR_REPONSES = '[data-message-author-role="assistant"], .font-claude-response, .font-claude-message, [data-testid="assistant-message"]';
   let collageInterne = false;
+  // Interrupteur : à l'arrêt, plus aucune interception (badge « OFF » sur l'icône, rappel sur la page)
+  let actif = true;
+  chrome.storage.local.get({ actif: true }).then(r => { actif = r.actif !== false; if (!actif) setTimeout(() => avertir("protection DÉSACTIVÉE : vos collages et envois partent en clair.", true), 1500); });
+  chrome.storage.onChanged.addListener((ch, zone) => {
+    if (zone !== "local" || !ch.actif) return;
+    actif = ch.actif.newValue !== false;
+    avertir(actif ? "protection réactivée." : "protection DÉSACTIVÉE : vos collages et envois partent en clair.", !actif);
+  });
   let passage = null;
   let enCours = false;
 
@@ -72,7 +80,7 @@
 
   // --- Collage --------------------------------------------------------------------------------------------------
   window.addEventListener("paste", async e => {
-    if (collageInterne) return;
+    if (collageInterne || !actif) return;
     const z = zoneDe(e.target);
     const dt = e.clipboardData;
     if (!dt) return;
@@ -85,7 +93,7 @@
     }
     if (!z || !texte) return;
     bloquer(e);
-    const r = await envoyer({ type: "pseudonymiser", texte, site: SITE });
+    const r = await envoyer({ type: "pseudonymiser", texte, site: SITE, action: "collage" });
     if (r.erreur) return avertir("collage annulé — " + r.erreur, true);
     inserer(z, r.texte);
     if (r.remplacements) avertir(`${r.remplacements} donnée(s) masquée(s) avant collage.`);
@@ -93,6 +101,7 @@
 
   // --- Glisser-déposer et trombone : fichiers bloqués sauf copies pseudonymisées ------------------------------------
   window.addEventListener("drop", e => {
+    if (!actif) return;
     const fichiers = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
     if (fichiers.length && !fichiers.every(pseudonymise)) {
       bloquer(e);
@@ -104,7 +113,7 @@
   }, true);
   window.addEventListener("change", e => {
     const t = e.target;
-    if (!(t instanceof HTMLInputElement) || t.type !== "file") return;
+    if (!actif || !(t instanceof HTMLInputElement) || t.type !== "file") return;
     const fichiers = Array.from(t.files || []);
     if (fichiers.length && !fichiers.every(pseudonymise)) {
       bloquer(e);
@@ -122,7 +131,7 @@
     if (enCours) return;
     enCours = true;
     try {
-      const r = await envoyer({ type: "pseudonymiser", texte, site: SITE });
+      const r = await envoyer({ type: "pseudonymiser", texte, site: SITE, action: "envoi" });
       if (r.erreur) return avertir("envoi bloqué — " + r.erreur, true);
       if (r.remplacements) {
         selectionnerTout(z);
@@ -136,7 +145,7 @@
     } finally { enCours = false; }
   }
   window.addEventListener("keydown", e => {
-    if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.altKey) return;
+    if (!actif || e.key !== "Enter" || e.shiftKey || e.isComposing || e.altKey) return;
     const z = zoneDe(e.target);
     if (!z || !z.matches(SELECTEUR_ZONE)) return;
     avantEnvoi(e, z, () => {
@@ -147,7 +156,7 @@
   }, true);
   window.addEventListener("click", e => {
     const b = e.target && e.target.closest ? e.target.closest(SELECTEUR_ENVOI) : null;
-    if (!b) return;
+    if (!b || !actif) return;
     const z = zonePrincipale();
     if (z) avantEnvoi(e, z, () => b.click());
   }, true);
@@ -157,6 +166,7 @@
   let attente = null;
   function examinerReponses() {
     const reponses = Array.from(document.querySelectorAll(SELECTEUR_REPONSES)).slice(-3);
+    if (!actif) return;
     for (const el of reponses) {
       const texte = (el.innerText || "").trim();
       if (!texte || !RE_MARQUEUR.test(texte) || dejaVues.has(texte)) continue;
