@@ -43,8 +43,25 @@ Courrier enregistré avec les données restituées : « Madame Hélène Vasseur�
 
 1. **[Claude Desktop](https://claude.com/fr/download)** installé et connecté. (un abonnement est nécessaire).
 
-2. **Téléchargez** [`paquets/anonymiseur-cabinet-1.14.0.mcpb`](paquets/) puis, **dans Claude Desktop** : Paramètres (`Ctrl` + `,`)
-   → **Extensions** → glissez le fichier dans la fenêtre et validez l'installation.
+2. **Installez l'extension**. Le glisser-déposer du fichier `.mcpb` dans les Paramètres de Claude Desktop peut
+   échouer : utilisez plutôt l'une de ces deux méthodes, qui ouvrent la fenêtre d'installation de Claude Desktop.
+
+   **Méthode A, la plus simple : demandez-le à Claude.** Dans Claude Desktop, onglet **Code** (ou dans Claude Code),
+   écrivez :
+   ```
+   Installe dans Claude Desktop l'extension de ce dépôt : https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation
+   ```
+   Claude télécharge le paquet et ouvre la fenêtre d'installation ; vous cliquez vous-même sur **Installer**.
+
+   **Méthode B : une commande PowerShell.** Ouvrez **PowerShell** (menu Démarrer → tapez « PowerShell »), collez
+   la commande ci-dessous, puis appuyez sur Entrée. Elle télécharge le paquet dans vos Téléchargements et l'ouvre
+   avec Claude Desktop :
+   ```powershell
+   $f = "$env:USERPROFILE\Downloads\anonymiseur-cabinet-1.14.0.mcpb"; Invoke-WebRequest "https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-cabinet-1.14.0.mcpb" -OutFile $f; $exe = "$env:LOCALAPPDATA\Microsoft\WindowsApps\claude-desktop.exe"; if (-not (Test-Path $exe)) { $exe = "$env:LOCALAPPDATA\AnthropicClaude\claude.exe" }; Start-Process $exe -ArgumentList "`"$f`""
+   ```
+   Dans la fenêtre qui s'ouvre, vérifiez le nom « Anonymiseur (cabinet) » et cliquez sur **Installer**.
+
+   Pour une **mise à jour**, refaites la même opération avec le nouveau paquet.
 
 3. **Dans les réglages de l'extension :**
    - **Dossier racine de vos dossiers** : le dossier qui contient vos affaires ;
