@@ -1,6 +1,8 @@
 # AxiorHub : Extension de pseudonymisation dans Claude Desktop
 **Créée par Timo Rainio Avocat** · Logiciel libre sous licence [GNU AGPL v3 ou ultérieure](LICENSE) · Windows, macOS, Linux
 
+## 📦 [Télécharger l'extension pour un navigateur Chrome](https://chromewebstore.google.com/detail/anonymiseur-cabinet-pour/jaedcbmaoaibfaepfdbilbahlfldhahj?authuser=0&hl=fr)
+
 ## 📦 [Télécharger l'extension pour Claude Desktop](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-cabinet-1.14.0.mcpb)
 
 *Nouveau : Version pour Mistral Vibe Desktop : [anonymiseur-vibe-1.14.0.zip](https://github.com/Arthur-Llevelys/Claude-Pluging-pseudomisation/raw/main/paquets/anonymiseur-vibe-1.14.0.zip) (voir « Nouveau dans la 1.9 »)*
